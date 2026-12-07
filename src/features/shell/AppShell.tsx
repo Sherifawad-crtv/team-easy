@@ -1,7 +1,7 @@
 import { Suspense, useEffect } from 'react'
 import { NavLink, Outlet, matchPath, useLocation } from 'react-router-dom'
 import { Avatar, Logo } from '../../design/ui'
-import { IconCalendar, IconChat, IconPeople, IconUser } from '../../design/icons'
+import { IconChat, IconPeople, IconTools, IconUser } from '../../design/icons'
 import { useSession } from '../../state/session'
 import { haptic } from '../../design/haptics'
 import { CallsProvider } from '../../state/calls'
@@ -14,7 +14,7 @@ import { PushHost } from '../notifications/PushHost'
 const NAV = [
   { to: '/chats', label: 'Chats', icon: IconChat },
   { to: '/groups', label: 'Groups', icon: IconPeople },
-  { to: '/calendar', label: 'Calendar', icon: IconCalendar },
+  { to: '/tools', label: 'Tools', icon: IconTools },
   { to: '/account', label: 'Account', icon: IconUser },
 ]
 

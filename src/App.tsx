@@ -27,6 +27,7 @@ function reviewTools(): boolean {
 }
 
 const screens = {
+  ToolsScreen: () => import('./features/tools/ToolsScreen').then((m) => ({ default: m.ToolsScreen })),
   YourAccountScreen: () => import('./features/account/YourAccountScreen').then((m) => ({ default: m.YourAccountScreen })),
   DeleteAccountScreen: () => import('./features/account/DeleteAccountScreen').then((m) => ({ default: m.DeleteAccountScreen })),
   PrivacyScreen: () => import('./features/account/PrivacyScreen').then((m) => ({ default: m.PrivacyScreen })),
@@ -84,6 +85,7 @@ const HelpScreen = lazy(screens.HelpScreen)
 const LegalScreen = lazy(screens.LegalScreen)
 const StorageDataScreen = lazy(screens.StorageDataScreen)
 const ManageStorageScreen = lazy(screens.ManageStorageScreen)
+const ToolsScreen = lazy(screens.ToolsScreen)
 
 if (typeof window !== 'undefined') {
   const idle = (window as unknown as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500))
@@ -143,7 +145,9 @@ export function App() {
           <Route element={<Private />}>
             <Route path="/chats/:id?" element={<ChatsScreen />} />
             <Route path="/groups/:id?" element={<GroupsScreen />} />
-            <Route path="/calendar" element={<CalendarScreen />} />
+            <Route path="/tools" element={<ToolsScreen />} />
+            <Route path="/tools/calendar" element={<CalendarScreen />} />
+            <Route path="/calendar" element={<Navigate to="/tools/calendar" replace />} />
             <Route path="/updates/:id?" element={<UpdatesScreen />} />
             <Route path="/account/notifications" element={<NotificationSettingsScreen />} />
             <Route path="/account/plan" element={<PlanScreen />} />

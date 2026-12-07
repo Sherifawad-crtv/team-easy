@@ -14,6 +14,8 @@ import {
   AccessibilityIcon,
   UserPlusIcon,
   CardIcon,
+  ToolboxIcon,
+  QrCodeIcon,
   AddIcon,
   AltArrowDownIcon,
   AltArrowLeftIcon,
@@ -137,3 +139,5 @@ export const IconMail = make(LetterIcon)
 export const IconAccessibility = make(AccessibilityIcon)
 export const IconInvite = make(UserPlusIcon)
 export const IconCard = make(CardIcon)
+export const IconTools = make(ToolboxIcon)
+export const IconQr = make(QrCodeIcon)

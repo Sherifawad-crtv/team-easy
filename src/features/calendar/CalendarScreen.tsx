@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { api } from '../../data'
 import type { CalendarEvent } from '../../data/types'
 import { PullToRefresh } from '../../design/PullToRefresh'
-import { Banner, Button, Skeleton } from '../../design/ui'
+import { Banner, BackButton, Button, Skeleton } from '../../design/ui'
 import { IconChevronRight, IconBack, IconEdit } from '../../design/icons'
 import { track } from '../../analytics'
 import { useAsync } from '../../state/useAsync'
@@ -13,6 +14,7 @@ import { WEEKDAYS, addDays, dayLabel, eventTime, eventsOn, monthGrid, monthLabel
 
 /** The built-in calendar (CAL-01): a month, and the events of the day you pick. */
 export function CalendarScreen() {
+  const navigate = useNavigate()
   const role = useReviewRole()
   const today = startOfDay(new Date())
   const [month, setMonth] = useState(startOfMonth(today))
@@ -41,9 +43,10 @@ export function CalendarScreen() {
 
   return (
     <main className="page surface fade-in">
-      <header className="bar">
+      <header className="bar bar--back">
+        <BackButton onClick={() => navigate('/tools')} />
         <h1 className="bar__title">Calendar</h1>
-        <span className="row-flex" style={{ gap: 'var(--s-2)' }}>
+        <span className="row-flex" style={{ gap: 'var(--s-2)', marginLeft: 'auto' }}>
           <Button variant="tertiary" block={false} onClick={() => { setMonth(startOfMonth(today)); setDay(today) }}>Today</Button>
           {admin && cals.status === 'ready' && (
             <button type="button" className="newchat" aria-label="Manage calendars" onClick={() => setManaging(true)}><IconEdit size={22} /></button>
