@@ -26,6 +26,7 @@ const DOCS: Record<LegalKind, LegalDocument> = {
     sections: [
       { heading: 'What we collect', body: [
         'Account details you give us: name, email, job title, photo and your password (stored only as a hash).',
+        'Optional details, only if you add them: a phone number and an ID number. The phone number is shown only to the people you allow in Settings, Privacy. The ID number is kept private and is never shown to anyone else.',
         'What you send: messages, photos and documents, and the groups and calendars you belong to.',
         'Calls: who called whom, when, and for how long, to enforce the daily limit. Call audio and video are not recorded.',
         'Device details needed to deliver notifications, and basic technical information when something goes wrong.',
@@ -34,7 +35,7 @@ const DOCS: Record<LegalKind, LegalDocument> = {
       ] },
       { heading: 'Why we use it', body: ['To run the service: deliver messages, show your groups and calendars, make calls, send the notifications you choose, and handle purchases. To keep people safe: review reports and stop abuse. To improve the app: only with the usage data you agree to share.'] },
       { heading: 'Who sees it', body: [
-        'The people and groups you message see what you send, and the profile details you allow in Settings, Privacy.',
+        'The people and groups you message see what you send, and the profile details (online status, photo, job title, phone number) you allow in Settings, Privacy.',
         'Your organization sees the groups and calendars it manages and your name and job title, not your personal chats.',
         'Service providers process data for us: message delivery, calls, notifications, payments and, on the free plan, ads. They may only use it to provide their service.',
         'We do not sell your personal data.',

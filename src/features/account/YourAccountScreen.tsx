@@ -4,7 +4,7 @@ import { api } from '../../data'
 import { ApiError } from '../../data/errors'
 import { LEGAL } from '../../config/legal'
 import { Banner, BackButton, BottomSheet, Button, SettingsGroup, SettingsRow, TextField } from '../../design/ui'
-import { IconCheck, IconDownload, IconKey, IconMail, IconTrash } from '../../design/icons'
+import { IconCheck, IconDownload, IconKey, IconMail, IconPhone, IconTrash } from '../../design/icons'
 import { track } from '../../analytics'
 import { useAnimatedNavigate } from '../../design/nav'
 import { useSession } from '../../state/session'
@@ -120,6 +120,7 @@ export function YourAccountScreen() {
       <div className="page__body stack-lg">
         <SettingsGroup title="Sign in">
           <SettingsRow icon={<IconMail size={20} />} title="Email" value={account.email} onClick={() => go('/account/edit')} />
+          <SettingsRow icon={<IconPhone size={20} />} title="Phone number" value={account.phone ?? 'Not added'} onClick={() => go('/account/edit')} />
           <SettingsRow icon={<IconKey size={20} />} title="Change password" onClick={() => setPassword(true)} />
         </SettingsGroup>
 

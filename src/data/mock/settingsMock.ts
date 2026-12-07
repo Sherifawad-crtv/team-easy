@@ -9,7 +9,7 @@ const PRIVACY_KEY = 'te.privacy'
 const EXPORT_KEY = 'te.export'
 const DAY = 24 * 60 * 60 * 1000
 
-const DEFAULTS: PrivacySettings = { onlineStatus: 'everyone', profilePhoto: 'everyone', jobTitle: 'everyone', addToGroups: 'everyone' }
+const DEFAULTS: PrivacySettings = { onlineStatus: 'everyone', profilePhoto: 'everyone', jobTitle: 'everyone', phoneNumber: 'contacts', addToGroups: 'everyone' }
 
 interface Deps {
   gate: (base?: number) => Promise<void>

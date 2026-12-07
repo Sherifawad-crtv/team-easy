@@ -272,7 +272,7 @@ function statusOf(memberId?: string): { presence?: Member['presence']; lastSeenA
   if (!m || HIDES_STATUS.has(m.id) || settingsMock.onlineAudience() === 'nobody') return { presence: undefined, lastSeenAt: undefined }
   return { presence: m.presence, lastSeenAt: m.lastSeenAt }
 }
-const withStatus = <T extends { memberId?: string }>(c: T): T => (c.memberId ? { ...c, ...statusOf(c.memberId) } : c)
+const withStatus = <T extends { memberId?: string }>(c: T): T => (c.memberId ? { ...c, ...statusOf(c.memberId), phone: MEMBERS.find((x) => x.id === c.memberId)?.phone } : c)
 
 const emit = (e: ChatEvent) => listeners.forEach((l) => l(e.type === 'conversation' ? { ...e, conversation: withStatus(e.conversation) } : e))
 
@@ -413,7 +413,8 @@ export const mockApi: Api = {
       const org = invite?.organization
       current = {
         id: `user-${data.email}`, name: data.name, email: data.email,
-        jobTitle: data.jobTitle, hasPhoto: data.hasPhoto, photoUrl: data.photoUrl, organization: org,
+        jobTitle: data.jobTitle, phone: data.phone?.trim() || undefined, idNumber: data.idNumber?.trim() || undefined,
+        hasPhoto: data.hasPhoto, photoUrl: data.photoUrl, organization: org,
         activeIdentity: org ? 'organization' : 'individual',
       }
       saveSession(current)
@@ -570,10 +571,12 @@ export const mockApi: Api = {
       await gate(500)
       if (!current) throw new ApiError('unknown')
       if (patch.email && patch.email.toLowerCase().startsWith('taken@')) throw new ApiError('email_taken')
-      const { photoUrl, ...rest } = patch
+      const { photoUrl, phone, idNumber, ...rest } = patch
       current = {
         ...current,
         ...rest,
+        ...(phone === undefined ? {} : { phone: phone.trim() || undefined }),
+        ...(idNumber === undefined ? {} : { idNumber: idNumber.trim() || undefined }),
         ...(photoUrl === undefined ? {} : { photoUrl: photoUrl ?? undefined, hasPhoto: photoUrl !== null }),
       }
       saveSession(current)

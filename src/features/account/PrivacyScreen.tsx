@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../../data'
 import type { Audience, PrivacySettings } from '../../data/types'
 import { Banner, BackButton, BottomSheet, Button, SettingsGroup, SettingsRow, Skeleton, Switch } from '../../design/ui'
-import { IconBlock, IconChart, IconEye, IconLock, IconPeople, IconShield, IconUser, IconCamera, IconTag } from '../../design/icons'
+import { IconBlock, IconChart, IconEye, IconLock, IconPeople, IconPhone, IconShield, IconUser, IconCamera, IconTag } from '../../design/icons'
 import { track } from '../../analytics'
 import { useAnimatedNavigate } from '../../design/nav'
 import { settings, useAnalyticsConsent, usePersonalizedAds } from '../../state/settings'
@@ -18,11 +18,12 @@ const AUDIENCES: { id: Audience; title: string; sub: string }[] = [
 ]
 const label = (a: Audience) => AUDIENCES.find((x) => x.id === a)!.title
 
-type Field = 'onlineStatus' | 'profilePhoto' | 'jobTitle' | 'addToGroups'
+type Field = 'onlineStatus' | 'profilePhoto' | 'jobTitle' | 'phoneNumber' | 'addToGroups'
 const FIELDS: Record<Field, { title: string; ask: string; options: Audience[] }> = {
   onlineStatus: { title: 'Last seen and online', ask: 'Who can see when I am online and my last seen', options: ['everyone', 'contacts', 'nobody'] },
   profilePhoto: { title: 'Profile photo', ask: 'Who can see my profile photo', options: ['everyone', 'contacts', 'nobody'] },
   jobTitle: { title: 'Job title', ask: 'Who can see my job title', options: ['everyone', 'contacts', 'nobody'] },
+  phoneNumber: { title: 'Phone number', ask: 'Who can see my phone number', options: ['everyone', 'contacts', 'nobody'] },
   addToGroups: { title: 'Groups', ask: 'Who can add me to groups', options: ['everyone', 'contacts'] },
 }
 
@@ -106,10 +107,11 @@ export function PrivacyScreen() {
 
         {current && (
           <>
-            <SettingsGroup title="Who can see my info" footer="People you block never see any of this. If you hide your last seen and online status, you can't see anyone else's either.">
+            <SettingsGroup title="Who can see my info" footer="People you block never see any of this. If you hide your last seen and online status, you can't see anyone else's either. Your ID number is never shown to anyone.">
               <SettingsRow icon={<IconEye size={20} />} title="Last seen and online" value={label(current.onlineStatus)} onClick={() => setEditing('onlineStatus')} />
               <SettingsRow icon={<IconCamera size={20} />} title="Profile photo" value={label(current.profilePhoto)} onClick={() => setEditing('profilePhoto')} />
               <SettingsRow icon={<IconTag size={20} />} title="Job title" value={label(current.jobTitle)} onClick={() => setEditing('jobTitle')} />
+              <SettingsRow icon={<IconPhone size={20} />} title="Phone number" value={label(current.phoneNumber)} onClick={() => setEditing('phoneNumber')} />
             </SettingsGroup>
             <SettingsGroup title="Groups">
               <SettingsRow icon={<IconPeople size={20} />} title="Who can add me to groups" value={label(current.addToGroups)} onClick={() => setEditing('addToGroups')} />

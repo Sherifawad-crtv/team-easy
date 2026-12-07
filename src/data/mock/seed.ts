@@ -15,8 +15,8 @@ const seen = (mins: number) => Date.now() - mins * MIN
 export const HIDES_STATUS: ReadonlySet<string> = new Set(['u-noor'])
 
 export const MEMBERS: Member[] = [
-  { id: 'u-omar', name: 'Omar Al-Fayed', jobTitle: 'Engineering lead', presence: 'online' },
-  { id: 'u-amelia', name: 'Amelia Kowalczyk-Fernandez', jobTitle: 'Head of customer success', presence: 'away', lastSeenAt: seen(18) },
+  { id: 'u-omar', name: 'Omar Al-Fayed', jobTitle: 'Engineering lead', presence: 'online', phone: '+20 100 555 0142' },
+  { id: 'u-amelia', name: 'Amelia Kowalczyk-Fernandez', jobTitle: 'Head of customer success', presence: 'away', lastSeenAt: seen(18), phone: '+44 7700 900321' },
   { id: 'u-priya', name: 'Priya Raman', jobTitle: 'Product manager', presence: 'online' },
   { id: 'u-jonas', name: 'Jonas Lindqvist', jobTitle: 'Motion designer', presence: 'offline', lastSeenAt: seen(1560) },
   { id: 'u-noor', name: 'Noor', presence: 'online' },

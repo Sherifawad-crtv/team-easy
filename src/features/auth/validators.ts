@@ -17,6 +17,20 @@ export const validate = {
     if (v.length < 8) return 'Use at least 8 characters'
     if (!/[A-Za-z]/.test(v) || !/[0-9]/.test(v)) return 'Include at least one letter and one number'
   },
+  /** Optional. International format: a leading +, then digits, spaces, dashes or brackets. */
+  phone(v: string): string | undefined {
+    const s = v.trim()
+    if (!s) return undefined
+    if (!/^\+?[\d\s\-().]+$/.test(s)) return 'Use digits, spaces and a leading +'
+    const digits = s.replace(/\D/g, '').length
+    if (digits < 7 || digits > 15) return 'Enter 7 to 15 digits, with the country code'
+  },
+  /** Optional. Letters, numbers and dashes. */
+  idNumber(v: string): string | undefined {
+    const s = v.trim()
+    if (!s) return undefined
+    if (!/^[A-Za-z0-9-]{4,24}$/.test(s)) return 'Use 4 to 24 letters, numbers or dashes'
+  },
   currentPassword(v: string): string | undefined {
     if (!v) return 'Enter your password'
   },

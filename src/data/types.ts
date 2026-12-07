@@ -14,6 +14,10 @@ export interface Account {
   name: string
   email: string
   jobTitle?: string
+  /** Optional. With country code. Shown to others only as Privacy allows. */
+  phone?: string
+  /** Optional. Private: never shown to anyone else. */
+  idNumber?: string
   hasPhoto?: boolean
   /** Small resized photo as a data URL. */
   photoUrl?: string
@@ -32,6 +36,8 @@ export interface SignUpData {
   email: string
   password: string
   jobTitle?: string
+  phone?: string
+  idNumber?: string
   hasPhoto?: boolean
   photoUrl?: string
   inviteToken?: string
@@ -53,6 +59,8 @@ export interface Conversation {
   unread: number
   presence?: Presence
   lastSeenAt?: number
+  /** Direct chats: their phone number, when they share it with you. */
+  phone?: string
   /** Direct chats: the other person's job title. */
   jobTitle?: string
   /** Direct chats: who the other person is, for blocking and reporting. */
@@ -110,6 +118,8 @@ export interface Member {
   presence?: Presence
   /** When they were last online. Same visibility as `presence`. */
   lastSeenAt?: number
+  /** Their phone number, when they added one and share it with you. */
+  phone?: string
 }
 
 export type ChatEvent =
@@ -150,6 +160,10 @@ export interface ProfilePatch {
   name?: string
   email?: string
   jobTitle?: string
+  /** An empty string removes it. */
+  phone?: string
+  /** An empty string removes it. */
+  idNumber?: string
   /** `null` removes the photo. */
   photoUrl?: string | null
 }
@@ -487,6 +501,7 @@ export interface PrivacySettings {
   onlineStatus: Audience
   profilePhoto: Audience
   jobTitle: Audience
+  phoneNumber: Audience
   /** Who can put you in a group. */
   addToGroups: 'everyone' | 'contacts'
 }

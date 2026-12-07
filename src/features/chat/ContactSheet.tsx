@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { api } from '../../data'
 import type { Conversation } from '../../data/types'
 import { Avatar, BottomSheet, Button, PresenceTag, SettingsGroup, SettingsRow } from '../../design/ui'
-import { IconBell, IconBlock, IconCall, IconFlag, IconMegaphone, IconVideo } from '../../design/icons'
+import { IconBell, IconBlock, IconCall, IconFlag, IconMegaphone, IconPhone, IconVideo } from '../../design/icons'
 import { useCalls } from '../../state/calls'
 import { useSubmit } from '../../state/useSubmit'
 import { ErrorBanner } from '../auth/AuthFrame'
@@ -48,6 +48,13 @@ export function ContactSheet({ conversation, onClose }: { conversation: Conversa
           {canCall && <Button variant="secondary" block={false} disabled={Boolean(calls.call)} onClick={() => call('video')}><IconVideo size={20} /> Video</Button>}
           <Button variant="secondary" block={false} onClick={toggleMute} aria-pressed={muted}><IconBell size={20} /> {muted ? 'Unmute' : 'Mute'}</Button>
         </div>
+        {direct && conversation.phone && (
+          <div className="contact__safety">
+            <SettingsGroup>
+              <SettingsRow icon={<IconPhone size={20} />} title={conversation.phone} subtitle="Phone number" external onClick={() => { window.location.href = `tel:${conversation.phone!.replace(/[^\d+]/g, '')}` }} />
+            </SettingsGroup>
+          </div>
+        )}
         {person && (
           <div className="contact__safety">
             {unblock.error != null && <ErrorBanner error={unblock.error} />}

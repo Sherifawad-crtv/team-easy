@@ -30,6 +30,9 @@ export function SignUpScreen() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [jobTitle, setJobTitle] = useState('')
+  const [phone, setPhone] = useState('')
+  const [idNumber, setIdNumber] = useState('')
+  const [showMore, setShowMore] = useState(false)
   const [invite, setInvite] = useState('')
   const [showInvite, setShowInvite] = useState(false)
   const [photoUrl, setPhotoUrl] = useState<string | undefined>()
@@ -41,7 +44,7 @@ export function SignUpScreen() {
 
   const linked = useAsync(() => (linkToken ? api.auth.resolveInvite(linkToken) : Promise.resolve(null)), [linkToken])
 
-  const errors = { name: validate.name(name), email: validate.email(email), password: validate.newPassword(password) }
+  const errors = { name: validate.name(name), email: validate.email(email), password: validate.newPassword(password), phone: validate.phone(phone), idNumber: validate.idNumber(idNumber) }
   const code = error instanceof ApiError ? error.code : undefined
   const emailTaken = code === 'email_taken'
   const inviteProblem = code === 'invite_invalid' || code === 'invite_expired'
@@ -49,13 +52,15 @@ export function SignUpScreen() {
   const submit = async (e?: FormEvent) => {
     e?.preventDefault()
     setTouched(true)
-    if (errors.name || errors.email || errors.password) return
+    if (errors.name || errors.email || errors.password || errors.phone || errors.idNumber) { if (errors.phone || errors.idNumber) setShowMore(true); return }
     await run(() =>
       signUp({
         name: name.trim(),
         email: email.trim(),
         password,
         jobTitle: jobTitle.trim() || undefined,
+        phone: phone.trim() || undefined,
+        idNumber: idNumber.trim() || undefined,
         hasPhoto,
         photoUrl,
         inviteToken: linkToken ?? (invite.trim() || undefined),
@@ -103,6 +108,15 @@ export function SignUpScreen() {
         />
         <TextField label="Password" password autoComplete="new-password" value={password} onChange={setPassword} error={touched ? errors.password : undefined} hint="At least 8 characters, with a letter and a number" disabled={busy} />
         <TextField label="Job title (optional)" autoComplete="organization-title" autoCapitalize="words" value={jobTitle} onChange={setJobTitle} disabled={busy} />
+
+        {showMore ? (
+          <>
+            <TextField label="Phone number (optional)" type="tel" autoComplete="tel" inputMode="tel" value={phone} onChange={setPhone} error={touched ? errors.phone : undefined} hint="With the country code. Shown only to the people you allow." disabled={busy} />
+            <TextField label="ID number (optional)" autoComplete="off" autoCapitalize="characters" value={idNumber} onChange={setIdNumber} error={touched ? errors.idNumber : undefined} hint="Kept private. Only you can see it." disabled={busy} />
+          </>
+        ) : (
+          <Button variant="tertiary" block={false} onClick={() => setShowMore(true)} disabled={busy}>Add phone number or ID number (optional)</Button>
+        )}
 
         {!linkToken &&
           (showInvite || inviteProblem ? (
