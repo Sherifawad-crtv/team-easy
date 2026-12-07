@@ -30,7 +30,7 @@ export function AppShell() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [pathname])
   // Chats and groups, and the invite page with its button at the bottom, take the whole screen.
-  const inConversation = Boolean(matchPath('/chats/:id', pathname) || matchPath('/groups/:id', pathname) || matchPath('/tools/invite', pathname))
+  const inConversation = Boolean(matchPath('/chats/:id', pathname) || matchPath('/groups/:id', pathname) || matchPath('/account/invite', pathname))
 
   return (
     <CallsProvider>

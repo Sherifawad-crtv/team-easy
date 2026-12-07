@@ -32,7 +32,7 @@ const app = (path: string) =>
       <SessionProvider>
         <Routes>
           <Route path="/tools" element={<ToolsScreen />} />
-          <Route path="/tools/invite" element={<InvitePeopleScreen />} />
+          <Route path="/account/invite" element={<InvitePeopleScreen />} />
           <Route path="/account" element={<AccountScreen />} />
         </Routes>
       </SessionProvider>
@@ -41,7 +41,7 @@ const app = (path: string) =>
 
 describe('invite people', () => {
   it('shows a QR code, the link and a Send invitation button at the bottom', async () => {
-    app('/tools/invite')
+    app('/account/invite')
     await screen.findByRole('img', { name: /QR code that opens your invitation link/ }, { timeout: 3000 })
     expect(screen.getByText('Scan to join')).toBeTruthy()
     expect(screen.getByLabelText('Your invitation link').textContent).toMatch(/^https:\/\//)
@@ -51,7 +51,7 @@ describe('invite people', () => {
   })
 
   it('the button waits until the invitation is ready', () => {
-    app('/tools/invite')
+    app('/account/invite')
     expect((screen.getByRole('button', { name: 'Send invitation' }) as HTMLButtonElement).disabled).toBe(true)
     expect(screen.getByLabelText('Loading your invitation')).toBeTruthy()
   })
@@ -59,7 +59,7 @@ describe('invite people', () => {
   it('opens the phone share sheet with the invitation', async () => {
     const share = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'share', { value: share, configurable: true, writable: true })
-    app('/tools/invite')
+    app('/account/invite')
     await screen.findByRole('img', { name: /QR code/ }, { timeout: 3000 })
     fireEvent.click(screen.getByRole('button', { name: 'Send invitation' }))
     await waitFor(() => expect(share).toHaveBeenCalledTimes(1))
@@ -67,7 +67,7 @@ describe('invite people', () => {
   })
 
   it('without a share sheet it offers message, email and copy', async () => {
-    app('/tools/invite')
+    app('/account/invite')
     await screen.findByRole('img', { name: /QR code/ }, { timeout: 3000 })
     fireEvent.click(screen.getByRole('button', { name: 'Send invitation' }))
     const sheet = (await screen.findAllByRole('dialog')).at(-1)!
@@ -77,7 +77,7 @@ describe('invite people', () => {
   it('closing the share sheet is not an error', async () => {
     const share = vi.fn().mockRejectedValue(Object.assign(new Error('closed'), { name: 'AbortError' }))
     Object.defineProperty(navigator, 'share', { value: share, configurable: true, writable: true })
-    app('/tools/invite')
+    app('/account/invite')
     await screen.findByRole('img', { name: /QR code/ }, { timeout: 3000 })
     fireEvent.click(screen.getByRole('button', { name: 'Send invitation' }))
     await waitFor(() => expect(share).toHaveBeenCalled())
@@ -86,7 +86,7 @@ describe('invite people', () => {
 
   it('shows an error with Try again, and the button stays off', async () => {
     scenarioStore.set('error')
-    app('/tools/invite')
+    app('/account/invite')
     await screen.findByRole('button', { name: 'Try again' }, { timeout: 3000 })
     expect((screen.getByRole('button', { name: 'Send invitation' }) as HTMLButtonElement).disabled).toBe(true)
   })
@@ -99,15 +99,15 @@ describe('invite people', () => {
 })
 
 describe('where it is opened from', () => {
-  it('Tools has an Invite people row', async () => {
+  it('Tools does not list Invite people', async () => {
     app('/tools')
-    fireEvent.click(await screen.findByRole('button', { name: /Invite people/ }, { timeout: 3000 }))
-    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/tools/invite'))
+    await screen.findByRole('button', { name: /Calendar/ }, { timeout: 3000 })
+    expect(screen.queryByRole('button', { name: /Invite people/ })).toBeNull()
   })
 
   it('Account, Invite a friend opens the same screen', async () => {
     app('/account')
     fireEvent.click(await screen.findByRole('button', { name: /Invite a friend/ }, { timeout: 3000 }))
-    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/tools/invite'))
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/account/invite'))
   })
 })

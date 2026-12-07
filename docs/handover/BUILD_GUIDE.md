@@ -46,7 +46,7 @@ TeamEasy is a team messaging app. People use it on their phones for chats, calls
 | H. Account, profile and data | Profile editing, media download setting, retention rules, backup and transfer |
 | I. Plan, ads and purchases | Free plan with ads, paid add-ons, restore purchases |
 | J. Platform | Install to home screen, permissions, native feel, offline, device integrations |
-| L. Tools, invitations, status and profile details | The Tools tab (Calendar, Invite people), a QR code and Send invitation, online, away and offline with last seen, optional phone and ID number |
+| L. Tools, invitations, status and profile details | The Tools tab (Calendar), a QR code and Send invitation, online, away and offline with last seen, optional phone and ID number |
 | K. Settings, safety and store compliance | The settings pages, deleting your account, privacy and consent, report and block, legal pages, subscription terms |
 
 ### The numbers that shape the product
@@ -609,7 +609,7 @@ Four additions on top of the earlier parts. Group taps already go straight to th
 
 **What people do:** open everyday extras from one page, and invite people to the app by showing a QR code or sending a link.
 
-**Tools.** The third tab, with a toolbox icon, replaces the old Calendar tab. It is a page of rows, each with an icon, a title and one line. Today: **Calendar** ("Events from your organization") and **Invite people** ("Share a QR code or a link"). A new tool gets a row here; nothing is listed until it exists. Calendar opens as its own page with a Back arrow to Tools, and the tab stays highlighted while inside it. The old calendar address still works and redirects.
+**Tools.** The third tab, with a toolbox icon, replaces the old Calendar tab. It is a page of rows, each with an icon, a title and one line. Today: **Calendar** ("Events from your organization"). Invite people is not here; it lives under Account. A new tool gets a row here; nothing is listed until it exists. Calendar opens as its own page with a Back arrow to Tools, and the tab stays highlighted while inside it. The old calendar address still works and redirects.
 
 **Invite people** (also reachable from Account, Invite a friend):
 1. A short line: anyone who scans the code or opens the link can install the app and sign up.
@@ -652,7 +652,7 @@ Four additions on top of the earlier parts. Group taps already go straight to th
 | L1 | The Tools tab and page with Calendar moved under it (Back arrow, redirect from the old address) | Tabs are Chats, Groups, Tools, Account; Calendar opens from Tools and the Tools tab stays highlighted |
 | L2 | Online, away and offline dots and tags, last seen, and the Privacy setting that works both ways | A person who hides theirs shows nothing; hiding yours hides theirs from you |
 | L3 | Optional phone number and ID number: sign up, edit profile, Your account, Privacy for the phone, contact info row | Invalid values are explained; clearing removes the value; the ID number never appears to anyone else |
-| L4 | Invite people: QR code, link and Copy, Send invitation at the bottom, share sheet and fallback sheet, from Tools and Account | A phone camera reads the code and opens the link; the button opens the share sheet |
+| L4 | Invite people: QR code, link and Copy, Send invitation at the bottom, share sheet and fallback sheet, from Account, Invite a friend | A phone camera reads the code and opens the link; the button opens the share sheet |
 
 Wire later: `invites.share-link`, `settings.privacy` (now includes the phone number and last seen), `legal.documents` (privacy policy mentions the new fields).
 

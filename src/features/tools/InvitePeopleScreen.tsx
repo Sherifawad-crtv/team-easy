@@ -65,7 +65,7 @@ export function InvitePeopleScreen() {
   return (
     <main className="page surface fade-in invite">
       <header className="bar bar--back">
-        <BackButton onClick={() => navigate('/tools')} />
+        <BackButton onClick={() => navigate('/account')} />
         <h1 className="bar__title">Invite people</h1>
       </header>
 

@@ -148,7 +148,7 @@ export function App() {
             <Route path="/chats/:id?" element={<ChatsScreen />} />
             <Route path="/groups/:id?" element={<GroupsScreen />} />
             <Route path="/tools" element={<ToolsScreen />} />
-            <Route path="/tools/invite" element={<InvitePeopleScreen />} />
+            <Route path="/account/invite" element={<InvitePeopleScreen />} />
             <Route path="/tools/calendar" element={<CalendarScreen />} />
             <Route path="/calendar" element={<Navigate to="/tools/calendar" replace />} />
             <Route path="/updates/:id?" element={<UpdatesScreen />} />

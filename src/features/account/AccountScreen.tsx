@@ -78,7 +78,7 @@ export function AccountScreen() {
         <SettingsGroup>
           <SettingsRow icon={<IconCard size={20} />} title="Plan and add-ons" subtitle="Limits, subscriptions, restore" onClick={() => go('/account/plan')} />
           {role === 'admin' && <SettingsRow icon={<IconChart size={20} />} title="Admin console" onClick={() => go('/admin')} />}
-          <SettingsRow icon={<IconInvite size={20} />} title="Invite a friend" onClick={() => go('/tools/invite')} />
+          <SettingsRow icon={<IconInvite size={20} />} title="Invite a friend" onClick={() => go('/account/invite')} />
           {!install.installed && <SettingsRow icon={<IconPhone size={20} />} title="Add to home screen" onClick={() => setInstalling(true)} />}
         </SettingsGroup>
 
