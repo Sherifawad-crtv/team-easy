@@ -63,6 +63,9 @@ For App Review notes, say this in plain words and name the moderation team and t
 
 | Data | Collected? | Why | Shared with | Optional | Person's control |
 |---|---|---|---|---|---|
+| Phone number | Only if added | Let people reach you, shown only as allowed | People allowed in Privacy (default My contacts) | Yes, optional | Edit profile (clear to remove); Privacy, Phone number; delete account |
+| ID number | Only if added | **Not decided: the PRD does not say what it is for** | Nobody (never shown to others) | Yes, optional | Edit profile (clear to remove); delete account. Sensitive data: needs a stated purpose and a legal basis, or removal |
+| Online status and last seen | Yes | Show people when you are around | People allowed in Privacy, Last seen and online; hiding yours hides theirs from you | Yes | Privacy, Last seen and online |
 | Name, email, job title | Yes | Account and showing who you are to others | Other people in your chats and groups; your organization (name and title) | Job title optional | Edit profile; delete account |
 | Profile photo | If added | Showing who you are | People allowed in Privacy | Yes | Privacy; remove photo; delete account |
 | Password | Yes (stored as a hash) | Sign in | Nobody | No | Change password |
@@ -95,4 +98,5 @@ Not used: contacts, location, background audio. Device contacts (DEV-02) and app
 5. **Real deletion** across every system, and a retention statement that matches it.
 6. **Consent wiring**: analytics and ad SDKs started only after consent; the tracking prompt on iPhone.
 7. **Store metadata**: privacy answers, age rating, subscription text, purpose strings, ads declaration.
-8. **Organization-owned data**: decide what happens to an organization's groups when its admin deletes their account (the app says the groups are not deleted).
+8. **The ID number has no stated purpose.** Decide what it is for and the legal basis before launch, or remove the field; it changes the privacy policy and both stores' privacy answers.
+9. **Organization-owned data**: decide what happens to an organization's groups when its admin deletes their account (the app says the groups are not deleted).

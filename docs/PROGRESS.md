@@ -95,6 +95,8 @@ Claude Code updates this file at the end of every session. One row per PRD requi
 
 ## Session log (latest first)
 
+- 2026-12-07: Five requests built in batches. Tools tab replaces Calendar (Tools holds Calendar and Invite people; /calendar redirects). Online, away and offline tags and last seen, with Privacy that works both ways like WhatsApp. Optional phone number and ID number (sign up, edit profile, Privacy for the phone; the ID is never shown). Invite people screen with a scannable QR code, Copy link and a Send invitation button at the bottom. Confirmed already built: tapping a group goes straight to its chat. Open: purpose of the ID number (PRD question 22).
+
 - 2026-11-24: Real settings and store compliance. WhatsApp-style settings home with Your account (password, data request, delete account page), Privacy (audiences, blocked contacts, permissions, ads and usage consent off by default, tracking explanation), Chats, Storage and data (manage storage), Accessibility (message text size), Help and legal pages (terms, privacy, guidelines, licenses, readable signed out, linked at sign up). Report and block for user-generated content. Subscription terms, manage and restore. New `docs/COMPLIANCE.md`; PRD open question 21. Still open: content filtering, moderation team, counsel-approved text, real web addresses. The build guide has a new Part K with screenshots.
 
 - 2026-11-22: Wrote the engineer build guide, one self-contained file (`docs/handover/BUILD_GUIDE.md`, screenshots embedded) with about 70 screenshots and motion film strips (mobile only) with a full haptics map: flows, behavior, design system, motion, states, phases per part and one overall build order, open questions and an acceptance checklist.
