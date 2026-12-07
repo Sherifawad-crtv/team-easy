@@ -146,3 +146,7 @@ One spring per job. Use these names, not new numbers. Values are the starting po
 | Fade, slow | 0.26, 1.00 | about 330 ms | Large fades (lists and tables use the fast fade) |
 
 Rules: move only transform and opacity; every gesture follows the finger and hands its speed on; every animation can be interrupted; with Reduce Motion on, movement becomes a 140 ms fade (a test reads the stylesheets and fails if a new moving animation has no answer for it); every gesture has a visible alternative. See `docs/MOTION_PLAN.md`.
+
+
+## Color theme (2026-12)
+Deep-blue gradient headers (`--header-bg`) with white text and icons on every top bar, light-blue page ground (`--page-bg`), bright blue primary, red (`--unread`) count badges and dot for unread chats (muted chats stay grey). Palette follows the designer's reference image. All values live in `src/styles/tokens.css`; screens never use raw colors.

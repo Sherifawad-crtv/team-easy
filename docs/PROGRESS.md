@@ -134,3 +134,4 @@ See `docs/decisions/README.md` and the PRD "Open questions".
 - 2026-11-15: Groups now open straight into the group's chat. Group info opens from the chat's top bar (avatar, name and member count are one tap target) and Back returns to the chat. Sub-groups listed on a group page also open their chat. Back from a chat returns to where it was opened from.
 - Review panel revamped: quick A|B switch, Compare tab with verdicts and copyable summary, States and Motion tabs.
 - Chat header: the name opens contact info (direct, announcements); groups open group info.
+- 2026-12-07: Whole app recolored to the reference: deep-blue headers, light-blue pages, bright blue accents, red unread badges and dot.

@@ -94,7 +94,7 @@
 /* ---------- Badge and chips ---------- */
 .badge {
   display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 7px;
-  border-radius: var(--shape-full); background: var(--primary); color: var(--on-primary);
+  border-radius: var(--shape-full); background: var(--unread); color: #fff;
   font-size: 12px; font-weight: 600; line-height: 1;
 }
 .badge--muted { background: var(--secondary-container); color: var(--on-secondary-container); }
@@ -226,7 +226,7 @@
 .ptag--online i { background: var(--presence-online); }
 .ptag--away { background: var(--warning-container); color: var(--on-warning-container); }
 .ptag--away i { background: var(--presence-away); }
-.convo__sub.is-online { color: var(--success); }
+.convo__sub.is-online { color: var(--success); }   /* on the blue header it is lightened in app.css */
 
 /* Invite people: the QR code card and the button fixed at the bottom. */
 .invite__qr { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); padding: var(--s-6) var(--s-5); }

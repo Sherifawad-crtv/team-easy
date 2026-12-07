@@ -125,7 +125,7 @@
 /* Large titles tuck away and a hairline appears once the page scrolls. */
 .page > .bar {
   position: sticky; top: 0; z-index: 5;
-  background: rgb(255 255 255 / 0.96);
+  background: var(--header-bg);
   transition: box-shadow var(--spring-effects-dur) var(--spring-effects);
 }
 .bar__title { transform-origin: left center; transition: transform var(--motion-snappy-dur) var(--motion-snappy); }
