@@ -16,7 +16,7 @@
 
 ## 1. The settings home
 
-![Settings home | Your account | Change password: wrong current password | Request your data: received](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/d68bd1144ed8ae16c3de8e645d449aff40c7149c/docs/handover/images/K1-settings-account.jpg)
+![Settings home | Your account | Change password: wrong current password | Request your data: received](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/K1-settings-account.jpg)
 
 The **Account** tab is the settings home. From top to bottom:
 
@@ -34,7 +34,7 @@ The **Account** tab is the settings home. From top to bottom:
 5. **Help** and **What's new.**
 6. **Sign out**, and the app version at the very bottom.
 
-![Settings home, full length](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/d68bd1144ed8ae16c3de8e645d449aff40c7149c/docs/handover/images/K0-settings-home-full.jpg)
+![Settings home, full length](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/K0-settings-home-full.jpg)
 
 **Rules for every settings page**
 - Pushed pages slide in from the right with a Back arrow at the top left. Rows are at least 56 px tall and give instant press feedback.
@@ -55,7 +55,7 @@ The **Account** tab is the settings home. From top to bottom:
 - **Request your data:** a sheet explaining what is in the copy (profile, messages and files you sent, groups and calendars, settings) and that it is emailed within 7 days. Tapping Request a copy confirms with the date it will arrive. Afterwards the row reads "Requested. We'll email it by (date)" and a second request is not needed. Only the signed-in person can ask, and only their own data is included.
 - **Delete account:** opens the delete page below.
 
-![Delete account | Wrong password is refused | Privacy | Choosing who can see you](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/d68bd1144ed8ae16c3de8e645d449aff40c7149c/docs/handover/images/K2-delete-privacy.jpg)
+![Delete account | Wrong password is refused | Privacy | Choosing who can see you](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/K2-delete-privacy.jpg)
 
 **Delete account page** (a full page, not a pop-up)
 - A red notice: "This can't be undone. Your account is deleted straight away, and so is what it holds."
@@ -72,9 +72,9 @@ The **Account** tab is the settings home. From top to bottom:
 
 ## 3. Privacy and consent
 
-![Our explanation before the tracking question | App permissions | One permission: why, status, where to change | Blocked contacts](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/d68bd1144ed8ae16c3de8e645d449aff40c7149c/docs/handover/images/K3-consent-permissions.jpg)
+![Our explanation before the tracking question | App permissions | One permission: why, status, where to change | Blocked contacts](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/K3-consent-permissions.jpg)
 
-**Who can see my info.** Three rows, each with the current choice on the right: **Online status**, **Profile photo**, **Job title.** Each opens a sheet with **Everyone** (anyone using the app), **My contacts** (people you chat with or share a group with) and **Nobody** (only you). A footnote says people you block never see any of it.
+**Who can see my info.** Four rows, each with the current choice on the right: **Last seen and online**, **Profile photo**, **Job title**, **Phone number.** Each opens a sheet with **Everyone** (anyone using the app), **My contacts** (people you chat with or share a group with) and **Nobody** (only you). A footnote says people you block never see any of it, that hiding your last seen and online status means you can't see anyone else's either, and that your ID number is never shown to anyone. (Last seen, the phone number and the ID number are described in the build guide, Part L.)
 
 **Groups.** **Who can add me to groups:** Everyone or My contacts.
 
@@ -102,9 +102,9 @@ The **Account** tab is the settings home. From top to bottom:
 
 Required by both stores for any app where people send each other content.
 
-![Long press a message: Report | Reason, details, optional block | Report sent: private, within 24 hours | Block asks first](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/d68bd1144ed8ae16c3de8e645d449aff40c7149c/docs/handover/images/K4-report.jpg)
+![Long press a message: Report | Reason, details, optional block | Report sent: private, within 24 hours | Block asks first](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/K4-report.jpg)
 
-![Contact info: Block and Report | A blocked chat: no composer, Unblock | Report a group | No blocked contacts](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/d68bd1144ed8ae16c3de8e645d449aff40c7149c/docs/handover/images/K5-block-states.jpg)
+![Contact info: Block and Report | A blocked chat: no composer, Unblock | Report a group | No blocked contacts](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/K5-block-states.jpg)
 
 **Where Report is**
 - On any message from someone else: long press, then Report (it sits in the same menu as Copy).
@@ -133,7 +133,7 @@ Required by both stores for any app where people send each other content.
 
 ## 5. Legal pages and sign-up consent
 
-![Sign up: terms, privacy, minimum age | Privacy Policy | Help | Open-source licenses and credits](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/d68bd1144ed8ae16c3de8e645d449aff40c7149c/docs/handover/images/K6-legal-help.jpg)
+![Sign up: terms, privacy, minimum age | Privacy Policy | Help | Open-source licenses and credits](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/K6-legal-help.jpg)
 
 **The four pages**
 - **Terms of Service**
@@ -160,7 +160,7 @@ Each shows its title, an "Updated (date)" line and plain sections. They open **w
 
 ## 6. Storage and data, Chats, Accessibility, Notifications, Help
 
-![Manage storage | Chats | Accessibility: message text size | Large text in a chat](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/d68bd1144ed8ae16c3de8e645d449aff40c7149c/docs/handover/images/K7-storage-chats-accessibility.jpg)
+![Manage storage | Chats | Accessibility: message text size | Large text in a chat](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/K7-storage-chats-accessibility.jpg)
 
 **Storage and data**
 - **Media auto-download:** Always, Wi-Fi only (the default) or Never. This is requirement MED-05.
@@ -183,7 +183,7 @@ Each shows its title, an "Updated (date)" line and plain sections. They open **w
 
 ## 7. Subscription terms
 
-![Notifications | Add-on terms before subscribing | After deleting: welcome says it worked | Terms and privacy on the welcome screen](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/d68bd1144ed8ae16c3de8e645d449aff40c7149c/docs/handover/images/K8-notifications-plan-delete.jpg)
+![Notifications | Add-on terms before subscribing | After deleting: welcome says it worked | Terms and privacy on the welcome screen](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/K8-notifications-plan-delete.jpg)
 
 Both stores check how subscriptions are described. In the app:
 - **Before subscribing** (the confirm step of an add-on): the price and period; that payment is charged to the person's store account when they confirm; that it renews automatically unless auto-renew is turned off at least 24 hours before the end of the period; where to manage or cancel it; that after cancelling it runs to the end of the month paid for and nothing is deleted; and links to the Terms of Service and the Privacy Policy.
