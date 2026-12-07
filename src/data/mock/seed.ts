@@ -8,21 +8,27 @@ export const ME = { id: 'me', name: 'Layla Haddad' }
 const MIN = 60_000
 const HOUR = 60 * MIN
 
+/** Last time a person was online, for those who are not online now. Computed once at start-up. */
+const seen = (mins: number) => Date.now() - mins * MIN
+
+/** People who keep their status private: nobody sees them as online or last seen. */
+export const HIDES_STATUS: ReadonlySet<string> = new Set(['u-noor'])
+
 export const MEMBERS: Member[] = [
   { id: 'u-omar', name: 'Omar Al-Fayed', jobTitle: 'Engineering lead', presence: 'online' },
-  { id: 'u-amelia', name: 'Amelia Kowalczyk-Fernandez', jobTitle: 'Head of customer success', presence: 'away' },
+  { id: 'u-amelia', name: 'Amelia Kowalczyk-Fernandez', jobTitle: 'Head of customer success', presence: 'away', lastSeenAt: seen(18) },
   { id: 'u-priya', name: 'Priya Raman', jobTitle: 'Product manager', presence: 'online' },
-  { id: 'u-jonas', name: 'Jonas Lindqvist', jobTitle: 'Motion designer', presence: 'offline' },
+  { id: 'u-jonas', name: 'Jonas Lindqvist', jobTitle: 'Motion designer', presence: 'offline', lastSeenAt: seen(1560) },
   { id: 'u-noor', name: 'Noor', presence: 'online' },
-  { id: 'u-tomas', name: 'Tomás Fernández de la Vega', jobTitle: 'Finance', presence: 'offline' },
-  { id: 'u-yuki', name: 'Yuki Tanaka', jobTitle: 'iOS developer', presence: 'away' },
+  { id: 'u-tomas', name: 'Tomás Fernández de la Vega', jobTitle: 'Finance', presence: 'offline', lastSeenAt: seen(3000) },
+  { id: 'u-yuki', name: 'Yuki Tanaka', jobTitle: 'iOS developer', presence: 'away', lastSeenAt: seen(25) },
   { id: 'u-sam', name: 'Sam Okafor', jobTitle: 'QA', presence: 'online' },
-  { id: 'u-maya', name: 'Maya Chen 🌱', jobTitle: 'Operations', presence: 'offline' },
+  { id: 'u-maya', name: 'Maya Chen 🌱', jobTitle: 'Operations', presence: 'offline', lastSeenAt: seen(95) },
   { id: 'u-ivan', name: 'Ivan Petrov', jobTitle: 'Backend developer', presence: 'online' },
-  { id: 'u-leila', name: 'Leila Haddad-Moreau', jobTitle: 'Legal', presence: 'offline' },
-  { id: 'u-daniel', name: 'Daniel Brooks', presence: 'away' },
+  { id: 'u-leila', name: 'Leila Haddad-Moreau', jobTitle: 'Legal', presence: 'offline', lastSeenAt: seen(5760) },
+  { id: 'u-daniel', name: 'Daniel Brooks', presence: 'away', lastSeenAt: seen(40) },
   { id: 'u-fatima', name: 'Fatima Zahra', jobTitle: 'Support', presence: 'online' },
-  { id: 'u-marco', name: 'Marco Rossi', jobTitle: 'Sales', presence: 'offline' },
+  { id: 'u-marco', name: 'Marco Rossi', jobTitle: 'Sales', presence: 'offline', lastSeenAt: seen(12960) },
 ]
 
 // minutes ago for the last activity, per conversation

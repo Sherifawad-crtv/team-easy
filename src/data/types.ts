@@ -52,6 +52,7 @@ export interface Conversation {
   lastAt: number
   unread: number
   presence?: Presence
+  lastSeenAt?: number
   /** Direct chats: the other person's job title. */
   jobTitle?: string
   /** Direct chats: who the other person is, for blocking and reporting. */
@@ -105,7 +106,10 @@ export interface Member {
   jobTitle?: string
   /** ROL-04: a short tag an admin gives the person, shown next to their name. */
   titleTag?: string
-  presence: Presence
+  /** Missing when the person hides it, or when you hide yours (nobody sees it then). */
+  presence?: Presence
+  /** When they were last online. Same visibility as `presence`. */
+  lastSeenAt?: number
 }
 
 export type ChatEvent =
@@ -182,7 +186,8 @@ export interface GroupMember {
   role: Role
   /** ROL-03: a blocked member stays listed but cannot post or receive new messages. */
   blocked: boolean
-  presence: Presence
+  presence?: Presence
+  lastSeenAt?: number
   isMe: boolean
 }
 

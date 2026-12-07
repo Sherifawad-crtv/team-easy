@@ -181,6 +181,7 @@ import type {
   ChatEvent,
   Conversation,
   IdentityKind,
+  Member,
   Message,
   MessageHit,
   OrgInvite,
@@ -200,7 +201,7 @@ import { scenarioStore } from './scenario'
 import { createSettings } from './settingsMock'
 import { createSafety } from './safetyMock'
 import { createLegal } from './legalMock'
-import { CONVERSATIONS, MEMBERS, ME, seedMessages, withFiles } from './seed'
+import { CONVERSATIONS, HIDES_STATUS, MEMBERS, ME, seedMessages, withFiles } from './seed'
 
 const ACME = { id: 'org-acme', name: 'Acme Studio' }
 const SESSION_KEY = 'te.session'
@@ -261,7 +262,19 @@ const messagesFor = (id: string): Message[] => {
   return list
 }
 
-const emit = (e: ChatEvent) => listeners.forEach((l) => l(e))
+/**
+ * Online status and last seen as the signed-in person may see them. Like WhatsApp, it goes both ways:
+ * people who keep theirs private are not shown, and if you hide yours you do not see anyone else's.
+ * The server must do this, never only the phone.
+ */
+function statusOf(memberId?: string): { presence?: Member['presence']; lastSeenAt?: number } {
+  const m = MEMBERS.find((x) => x.id === memberId)
+  if (!m || HIDES_STATUS.has(m.id) || settingsMock.onlineAudience() === 'nobody') return { presence: undefined, lastSeenAt: undefined }
+  return { presence: m.presence, lastSeenAt: m.lastSeenAt }
+}
+const withStatus = <T extends { memberId?: string }>(c: T): T => (c.memberId ? { ...c, ...statusOf(c.memberId) } : c)
+
+const emit = (e: ChatEvent) => listeners.forEach((l) => l(e.type === 'conversation' ? { ...e, conversation: withStatus(e.conversation) } : e))
 
 const groupsMock = createGroups({ conversations, history, emit, gate, limits: currentLimits })
 const calendarMock = createCalendar({ gate })
@@ -449,7 +462,7 @@ export const mockApi: Api = {
     async listConversations() {
       await gate()
       if (scenarioStore.get() === 'empty') return []
-      return conversations.filter((c) => !groupsMock.hiddenConvs.has(c.id)).map((c) => ({ ...c, muted: notificationsMock.isMuted(c) })).sort((a, b) => b.lastAt - a.lastAt)
+      return conversations.filter((c) => !groupsMock.hiddenConvs.has(c.id)).map((c) => withStatus({ ...c, muted: notificationsMock.isMuted(c) })).sort((a, b) => b.lastAt - a.lastAt)
     },
     async listMessages(id) {
       await gate(350)
@@ -516,7 +529,7 @@ export const mockApi: Api = {
       if (scenarioStore.get() === 'empty') return []
       const q = query.trim().toLowerCase()
       const list = q ? MEMBERS.filter((m) => m.name.toLowerCase().includes(q)) : MEMBERS.slice(0, 8)
-      return list.slice(0, 20).map((m) => ({ ...m }))
+      return list.slice(0, 20).map((m) => ({ ...m, ...statusOf(m.id) }))
     },
     async search(query, filters) {
       await gate(300)
@@ -537,7 +550,7 @@ export const mockApi: Api = {
         history.set(conv.id, [])
         emit({ type: 'conversation', conversation: { ...conv } })
       }
-      return { ...conv }
+      return withStatus({ ...conv })
     },
     subscribe(listener) {
       listeners.add(listener)
@@ -568,7 +581,13 @@ export const mockApi: Api = {
     },
   },
 
-  groups: groupsMock.api,
+  groups: {
+    ...groupsMock.api,
+    async members(id) {
+      const list = await groupsMock.api.members(id)
+      return list.map((m) => (m.isMe ? m : { ...m, ...statusOf(m.id) }))
+    },
+  },
   calendar: calendarMock.api,
   notifications: notificationsMock.api,
   data: dataApi,

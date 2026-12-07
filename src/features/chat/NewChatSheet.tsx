@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../data'
-import { Avatar, BottomSheet, Skeleton } from '../../design/ui'
+import { Avatar, BottomSheet, PresenceTag, Skeleton } from '../../design/ui'
 import { IconSearch } from '../../design/icons'
 import { track } from '../../analytics'
 import { useAsync } from '../../state/useAsync'
@@ -64,6 +64,7 @@ export function NewChatSheet({ onClose, onOpened }: { onClose: () => void; onOpe
                   <span className="t-title-sm people__name">{p.name}</span>
                   {p.jobTitle && <span className="t-caption muted">{p.jobTitle}</span>}
                 </span>
+                <PresenceTag presence={p.presence} />
               </button>
             </li>
           ))}

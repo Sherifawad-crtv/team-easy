@@ -52,9 +52,11 @@ export function createSettings(deps: Deps) {
       return request
     },
   }
+  /** Who may see your online status and last seen. Read by the other mocks, which apply it both ways. */
+  const onlineAudience = () => read().onlineStatus
   /** Account deleted: forget everything this account held. */
   const forget = () => {
     try { for (const k of [PRIVACY_KEY, EXPORT_KEY]) localStorage.removeItem(k) } catch { /* ignore */ }
   }
-  return { api, forget }
+  return { api, forget, onlineAudience }
 }

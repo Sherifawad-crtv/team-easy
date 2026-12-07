@@ -1,15 +1,14 @@
 import { useState } from 'react'
 import { api } from '../../data'
 import type { Conversation } from '../../data/types'
-import { Avatar, BottomSheet, Button, SettingsGroup, SettingsRow } from '../../design/ui'
+import { Avatar, BottomSheet, Button, PresenceTag, SettingsGroup, SettingsRow } from '../../design/ui'
 import { IconBell, IconBlock, IconCall, IconFlag, IconMegaphone, IconVideo } from '../../design/icons'
 import { useCalls } from '../../state/calls'
 import { useSubmit } from '../../state/useSubmit'
 import { ErrorBanner } from '../auth/AuthFrame'
+import { statusLine } from './status'
 import { BlockSheet } from '../safety/BlockSheet'
 import { ReportSheet } from '../safety/ReportSheet'
-
-const STATUS = { online: 'Online', away: 'Away', offline: 'Offline' } as const
 
 /** Profile info for the other person in a direct chat, or the announcements chat. Opens from the name in the chat header. */
 export function ContactSheet({ conversation, onClose }: { conversation: Conversation; onClose: () => void }) {
@@ -35,9 +34,14 @@ export function ContactSheet({ conversation, onClose }: { conversation: Conversa
         <Avatar name={conversation.title} size={96} group={!direct} presence={direct ? conversation.presence : undefined} icon={conversation.kind === 'general' ? <IconMegaphone size={40} /> : undefined} tone={conversation.kind === 'general' ? 0 : undefined} />
         <h3 className="t-title contact__name">{conversation.title}</h3>
         {conversation.jobTitle && <p className="t-body">{conversation.jobTitle}</p>}
-        <p className="t-caption muted">
-          {direct ? STATUS[conversation.presence ?? 'offline'] : `${conversation.memberCount ?? ''} members · Only admins can post`}
-        </p>
+        {direct ? (
+          <>
+            <PresenceTag presence={conversation.presence} />
+            {conversation.presence === 'offline' && <p className="t-caption muted">{statusLine(conversation.presence, conversation.lastSeenAt)}</p>}
+          </>
+        ) : (
+          <p className="t-caption muted">{`${conversation.memberCount ?? ''} members · Only admins can post`}</p>
+        )}
         {error && <ErrorBanner error={error} onRetry={toggleMute} />}
         <div className="contact__actions">
           {canCall && <Button variant="secondary" block={false} disabled={Boolean(calls.call)} onClick={() => call('audio')}><IconCall size={20} /> Audio</Button>}

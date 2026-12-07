@@ -18,6 +18,7 @@ import { CallButtons } from '../calls/CallButtons'
 import { AttachSheet } from '../media/AttachSheet'
 import { MessageAttachment } from '../media/MessageAttachment'
 import { dayLabel, messageTime, sameDay } from './format'
+import { statusLine } from './status'
 
 const ME = 'me'
 const GROUP_GAP = 5 * 60_000
@@ -41,7 +42,8 @@ function buildItems(messages: Message[]): Item[] {
 
 function subtitle(c: Conv): string {
   if (c.left) return 'You left · read only'
-  if (c.kind === 'direct') return c.presence === 'online' ? 'Online' : c.presence === 'away' ? 'Away' : 'Offline'
+  // Online, Away, or Last seen ... Nothing at all when the person (or you) keeps it private.
+  if (c.kind === 'direct') return statusLine(c.presence, c.lastSeenAt, Date.now(), true) ?? ''
   if (c.kind === 'general') return `${c.memberCount ?? ''} members · Announcements`
   if (c.kind === 'subgroup') return `Sub-group of ${c.parent} · ${c.memberCount} members`
   return `${c.memberCount} members`
@@ -224,7 +226,7 @@ export function ConversationView({ conversation, onBack, highlightId }: { conver
             <Avatar name={conversation.title} size={40} group={conversation.kind !== 'direct'} presence={isDirect ? conversation.presence : undefined} icon={conversation.kind === 'general' ? <IconMegaphone size={20} /> : undefined} tone={conversation.kind === 'general' ? 0 : undefined} />
             <span className="convo__text">
               <span className="convo__title">{conversation.title}</span>
-              <span className="convo__sub">{subtitle(conversation)}</span>
+              {subtitle(conversation) && <span className={`convo__sub${conversation.presence === 'online' ? ' is-online' : ''}`}>{subtitle(conversation)}</span>}
             </span>
           </button>
         )}

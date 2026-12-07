@@ -218,3 +218,12 @@
 
 .legal-note { text-align: center; margin-top: var(--s-5); }
 .legal-note a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Presence tags: online, away, offline. */
+.ptag { display: inline-flex; align-items: center; gap: var(--s-2); flex: none; padding: 0 var(--s-3); height: 22px; border-radius: var(--shape-full); font-size: 12px; line-height: 16px; font-weight: 500; background: var(--surface-container); color: var(--on-surface-variant); }
+.ptag i { width: 8px; height: 8px; border-radius: 50%; background: var(--on-surface-disabled); }
+.ptag--online { background: var(--success-container); color: var(--on-success-container); }
+.ptag--online i { background: var(--presence-online); }
+.ptag--away { background: var(--warning-container); color: var(--on-warning-container); }
+.ptag--away i { background: var(--presence-away); }
+.convo__sub.is-online { color: var(--success); }

@@ -267,6 +267,15 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
   )
 }
 
+/* ---------- Presence tag ---------- */
+
+/** A small pill that says whether someone is online, away or offline. Shows nothing when it is unknown (hidden by them or by you). */
+export function PresenceTag({ presence }: { presence?: 'online' | 'away' | 'offline' }) {
+  if (!presence) return null
+  const label = { online: 'Online', away: 'Away', offline: 'Offline' }[presence]
+  return <span className={`ptag ptag--${presence}`}><i aria-hidden="true" />{label}</span>
+}
+
 /* ---------- Settings lists ---------- */
 
 /** A titled group of settings rows on one rounded card, like the lists in iPhone and WhatsApp settings. */

@@ -97,7 +97,7 @@ describe('privacy', () => {
 
   it('saves who can see your online status', async () => {
     app('/account/privacy')
-    fireEvent.click(await screen.findByRole('button', { name: /Online status/ }, { timeout: 3000 }))
+    fireEvent.click(await screen.findByRole('button', { name: /Last seen and online/ }, { timeout: 3000 }))
     fireEvent.click(await screen.findByRole('radio', { name: /Nobody/ }))
     await waitFor(async () => expect((await mockApi.settings.privacy()).onlineStatus).toBe('nobody'), { timeout: 3000 })
   })

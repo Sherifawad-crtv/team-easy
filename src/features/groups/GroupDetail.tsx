@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { api } from '../../data'
 import type { DeletedGroup, Group, GroupLimits, GroupMember, LeaveMode, ProductId } from '../../data/types'
-import { Avatar, Banner, BackButton, Button, Skeleton, Switch } from '../../design/ui'
+import { Avatar, Banner, BackButton, Button, PresenceTag, Skeleton, Switch } from '../../design/ui'
 import { IconArchive, IconChat, IconFlag, IconChevronRight, IconLeave, IconLink, IconMore, IconPeople, IconPlus, IconTrash } from '../../design/icons'
 import { useAsync } from '../../state/useAsync'
 import { useSubmit } from '../../state/useSubmit'
@@ -171,6 +171,7 @@ export function GroupDetail({ group, all, limits, onBack, onOpenGroup, onOpenCha
                         {m.jobTitle && <span className="t-caption muted">{m.jobTitle}</span>}
                       </span>
                     </span>
+                    {!m.blocked && <PresenceTag presence={m.presence} />}
                     {admin && active && (
                       <button type="button" className="icon-btn" aria-label={`Manage ${m.name}`} onClick={() => setMemberFor(m)}><IconMore size={20} /></button>
                     )}
