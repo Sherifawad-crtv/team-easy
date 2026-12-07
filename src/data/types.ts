@@ -491,6 +491,14 @@ export interface NewEvent {
   description?: string
 }
 
+/** What to send when inviting someone to the app. */
+export interface InviteShare {
+  /** A personal link that opens the app, or the store when it is not installed. Also the content of the QR code. */
+  url: string
+  /** The words that go with it. */
+  message: string
+}
+
 // ---------- Settings, safety and legal (store compliance) ----------
 
 /** Who can see a piece of your profile. */

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { qrMatrix } from './qr'
 import { IconAlert, IconBack, IconChevronRight, IconLink, IconCheckCircle, IconEye, IconEyeOff, IconInfo, IconUser, IconWifiOff } from './icons'
 
 /* ---------- Overlay ---------- */
@@ -324,4 +325,37 @@ export function SettingsRow({ title, subtitle, icon, value, trailing, onClick, e
     return <button type="button" className={cls} onClick={() => { haptic('selection'); onClick() }} disabled={disabled}>{body}</button>
   }
   return <div className={cls}>{body}</div>
+}
+
+/* ---------- QR code ---------- */
+
+/** Squares per side of empty space around a QR code. Scanners need at least four. */
+export const QR_QUIET = 4
+
+/**
+ * A QR code drawn as a crisp picture, dark navy squares on white with the empty border scanners
+ * need. `label` is read out for people who cannot see it.
+ */
+export function QrCode({ value, size = 232, label }: { value: string; size?: number; label: string }) {
+  const m = qrMatrix(value)
+  const n = m.length
+  const total = n + QR_QUIET * 2
+  // One path: a run of dark squares in a row becomes one rectangle.
+  let d = ''
+  m.forEach((row, y) => {
+    let x = 0
+    while (x < n) {
+      if (!row[x]) { x++; continue }
+      let w = 1
+      while (x + w < n && row[x + w]) w++
+      d += `M${x + QR_QUIET} ${y + QR_QUIET}h${w}v1h-${w}z`
+      x += w
+    }
+  })
+  return (
+    <svg className="qr" width={size} height={size} viewBox={`0 0 ${total} ${total}`} role="img" aria-label={label} shapeRendering="crispEdges">
+      <rect width={total} height={total} fill="var(--surface-container-lowest)" />
+      <path d={d} fill="var(--on-surface)" />
+    </svg>
+  )
 }

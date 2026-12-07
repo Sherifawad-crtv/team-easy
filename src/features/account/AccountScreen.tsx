@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { LEGAL } from '../../config/legal'
-import { Avatar, Banner, Button, SettingsGroup, SettingsRow } from '../../design/ui'
+import { Avatar, Button, SettingsGroup, SettingsRow } from '../../design/ui'
 import {
   IconAccessibility, IconBell, IconCall, IconCard, IconChart, IconChat, IconChevronRight, IconDatabase, IconHelp,
   IconInfo, IconInvite, IconLock, IconPhone, IconUser,
@@ -22,7 +22,6 @@ export function AccountScreen() {
   const role = useReviewRole()
   const install = useInstall()
   const [installing, setInstalling] = useState(false)
-  const [shared, setShared] = useState<'copied' | 'failed' | null>(null)
   if (!account) return null
   const org = account.organization
 
@@ -32,20 +31,6 @@ export function AccountScreen() {
         { kind: 'organization', title: org.name, sub: 'Your work chats and groups' },
       ]
     : []
-
-  /** DEV-04 on the web: the system share sheet where there is one, otherwise the link is copied. */
-  const invite = async () => {
-    const text = `Join me: ${LEGAL.shareUrl}`
-    try {
-      if (navigator.share) await navigator.share({ text })
-      else {
-        await navigator.clipboard.writeText(text)
-        setShared('copied')
-      }
-    } catch (e) {
-      if ((e as Error).name !== 'AbortError') setShared('failed')
-    }
-  }
 
   return (
     <main className="page surface fade-in">
@@ -61,8 +46,6 @@ export function AccountScreen() {
         </button>
 
         {action.error != null && <ErrorBanner error={action.error} />}
-        {shared === 'copied' && <Banner kind="success" title="Link copied">Paste it into any message to invite someone.</Banner>}
-        {shared === 'failed' && <Banner kind="error" title="Couldn't share">Copy this link instead: {LEGAL.shareUrl}</Banner>}
 
         {org && (
           <section>
@@ -95,7 +78,7 @@ export function AccountScreen() {
         <SettingsGroup>
           <SettingsRow icon={<IconCard size={20} />} title="Plan and add-ons" subtitle="Limits, subscriptions, restore" onClick={() => go('/account/plan')} />
           {role === 'admin' && <SettingsRow icon={<IconChart size={20} />} title="Admin console" onClick={() => go('/admin')} />}
-          <SettingsRow icon={<IconInvite size={20} />} title="Invite a friend" onClick={() => void invite()} />
+          <SettingsRow icon={<IconInvite size={20} />} title="Invite a friend" onClick={() => go('/tools/invite')} />
           {!install.installed && <SettingsRow icon={<IconPhone size={20} />} title="Add to home screen" onClick={() => setInstalling(true)} />}
         </SettingsGroup>
 

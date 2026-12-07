@@ -1,3 +1,8 @@
+// WIRE: invites.share-link
+// Req: ROL-02, DEV-04 | Contract: InvitesApi.share | Mock: invitesMock
+// Real: give each person their own invite link (and its QR code is that link); opening it installs the app or opens it, and the sender is recorded so the invite can be traced and revoked
+// Server must enforce: link validity and revocation, rate limits, no personal data in the link
+//
 // WIRE: settings.privacy
 // Req: store compliance (privacy controls) | Contract: SettingsApi.privacy, savePrivacy | Mock: settingsMock
 // Real: store who can see online status, photo and job title and who can add you to groups; apply them to every other person's view
@@ -201,6 +206,7 @@ import { scenarioStore } from './scenario'
 import { createSettings } from './settingsMock'
 import { createSafety } from './safetyMock'
 import { createLegal } from './legalMock'
+import { createInvites } from './invitesMock'
 import { CONVERSATIONS, HIDES_STATUS, MEMBERS, ME, seedMessages, withFiles } from './seed'
 
 const ACME = { id: 'org-acme', name: 'Acme Studio' }
@@ -299,6 +305,7 @@ const callsMock = createCalls({
 const settingsMock = createSettings({ gate, email: () => current?.email ?? '' })
 const safetyMock = createSafety({ gate, conversations, members: MEMBERS, emit })
 const legalMock = createLegal({ gate })
+const invitesMock = createInvites({ gate, accountId: () => current?.id ?? 'guest' })
 const dataApi = createData({ gate, identity: () => current?.activeIdentity ?? 'individual', conversations, messagesFor })
 
 function receive(conv: Conversation, text: string, senderName: string, senderId: string) {
@@ -602,6 +609,7 @@ export const mockApi: Api = {
   settings: settingsMock.api,
   safety: safetyMock.api,
   legal: legalMock.api,
+  invites: invitesMock.api,
 
   permissions: {
     async status(kind: PermissionKind): Promise<PermissionStatus> {

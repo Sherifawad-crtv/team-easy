@@ -227,3 +227,8 @@
 .ptag--away { background: var(--warning-container); color: var(--on-warning-container); }
 .ptag--away i { background: var(--presence-away); }
 .convo__sub.is-online { color: var(--success); }
+
+/* Invite people: the QR code card and the button fixed at the bottom. */
+.invite__qr { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); padding: var(--s-6) var(--s-5); }
+.invite__qr .qr { display: block; width: min(232px, 70vw); height: auto; border-radius: var(--shape-md); }
+.cta-bar { position: sticky; bottom: 0; z-index: 5; max-width: 720px; margin: 0 auto; padding: var(--s-4) var(--gutter) calc(var(--safe-bottom) + var(--s-4)); background: linear-gradient(180deg, transparent, var(--surface) 28%); }

@@ -49,6 +49,7 @@ import type {
   SignUpData,
   BlockedPerson,
   DataExport,
+  InviteShare,
   LegalDocument,
   LegalKind,
   PrivacySettings,
@@ -243,6 +244,11 @@ export interface SafetyApi {
   blocked(): Promise<BlockedPerson[]>
 }
 
+export interface InvitesApi {
+  /** The person's own link for inviting people to the app, and the words to send with it. */
+  share(): Promise<InviteShare>
+}
+
 export interface LegalApi {
   document(kind: LegalKind): Promise<LegalDocument>
 }
@@ -263,4 +269,5 @@ export interface Api {
   settings: SettingsApi
   safety: SafetyApi
   legal: LegalApi
+  invites: InvitesApi
 }
