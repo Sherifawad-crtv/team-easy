@@ -519,3 +519,12 @@ ul.card > li + li { border-top: 1px solid var(--outline-variant); }
 .convo__bar .convo__title, .convo__bar button { color: var(--on-header); }
 .convo__sub.is-online { color: var(--header-online); }
 .convo__bar .convo__sub.is-online { color: var(--header-online); }
+
+/* ---------- Header shape and spacing: rounded bottom, room before the page content ---------- */
+.bar, .searchrow, .gdetail__bar { border-radius: 0 0 var(--shape-xl) var(--shape-xl); }
+.bar { padding-bottom: var(--s-5); }
+.searchrow { padding-bottom: var(--s-5); margin-bottom: var(--s-4); }
+.page > .bar { margin-bottom: 0; }
+.page__body { padding-top: var(--s-6); }
+.chips { padding-top: var(--s-1); }
+.chats__scroll { padding-top: var(--s-4); }

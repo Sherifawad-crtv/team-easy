@@ -184,7 +184,7 @@
 .ptr__ind { position: absolute; left: 0; right: 0; top: 0; height: 56px; display: grid; place-items: center; pointer-events: none; opacity: calc(var(--pull-p, 0) * 1.2); transform: translateY(calc(var(--pull, 0px) / 2 - 28px)); }
 .ptr__spin { width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid var(--outline-variant); border-top-color: var(--primary); transform: rotate(calc(var(--pull-p, 0) * 270deg)); }
 .ptr.is-refreshing .ptr__spin { animation: turn 0.8s linear infinite; }
-.ptr__content { position: relative; transform: translateY(var(--pull, 0px)); background: var(--surface-container-lowest); }
+.ptr__content { position: relative; transform: translateY(var(--pull, 0px)); background: var(--page-bg); }
 .ptr.is-settling .ptr__content, .ptr.is-settling .ptr__ind { transition: transform var(--motion-smooth-dur) var(--motion-smooth), opacity var(--spring-effects-dur) var(--spring-effects); }
 
 /* Rows that appear glide in; rows that are deleted fold away. */
