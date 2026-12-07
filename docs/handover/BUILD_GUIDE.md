@@ -146,7 +146,7 @@ Contrast meets WCAG AA. Every control has an accessible name. Respect the system
 
 This guide covers the **mobile app only**.
 
-![Chat list with the floating tab bar | A conversation (tab bar hidden)](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/01-chats-list.jpg)
+![Chat list with the floating tab bar | A conversation (tab bar hidden)](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/01-chats-list.jpg)
 
 **Navigation rules**
 
@@ -169,9 +169,9 @@ Each part below has: what the person sees and does, the rules, the screens, and 
 
 **What people do:** open the app, create an account in one of three ways, sign in, reset a password, accept an organization invite, switch between their personal and organization identity, or delete their account.
 
-![Welcome: three paths | Sign up | Sign in | Sign in, wrong password](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/02-auth-welcome.jpg)
+![Welcome: three paths | Sign up | Sign in | Sign in, wrong password](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/02-auth-welcome.jpg)
 
-![Forgot password | Invite: enter a code | Invite link: valid | Invite link: expired](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/03-auth-forgot-password.jpg)
+![Forgot password | Invite: enter a code | Invite link: valid | Invite link: expired](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/03-auth-forgot-password.jpg)
 
 **Flows**
 
@@ -208,9 +208,9 @@ Wire later: `auth.session`, `auth.account-switch`, `auth.delete-account`, `auth.
 
 **What people do:** see all their chats, filter them, find a person or a message, start a new chat, and act on a chat without opening it.
 
-![List: notice banners, filter chips, pinned announcements, ad row | Unread filter | Search results | New chat sheet](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/04-chats-list.jpg)
+![List: notice banners, filter chips, pinned announcements, ad row | Unread filter | Search results | New chat sheet](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/04-chats-list.jpg)
 
-![Long press: actions | Swipe a row to reveal an action | Empty | Error with Try again](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/05-chats-row-actions.jpg)
+![Long press: actions | Swipe a row to reveal an action | Empty | Error with Try again](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/05-chats-row-actions.jpg)
 
 **What is on the screen, top to bottom**
 
@@ -256,9 +256,9 @@ Wire later: `chat.messages`, `search.members`, `search.query`.
 
 **What people do:** read and write messages, send photos and documents, copy or delete a message, open someone's info, call from the top bar.
 
-![Direct chat | Group chat: sender names, title chips, photo | Typing: field grows, send button | Attach sheet](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/06-chat-direct.jpg)
+![Direct chat | Group chat: sender names, title chips, photo | Typing: field grows, send button | Attach sheet](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/06-chat-direct.jpg)
 
-![Photo viewer | Long press a message | Contact info (tap the name) | Send while offline: failed](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/07-chat-photo-viewer.jpg)
+![Photo viewer | Long press a message | Contact info (tap the name) | Send while offline: failed](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/07-chat-photo-viewer.jpg)
 
 **What is on the screen**
 
@@ -306,9 +306,9 @@ Wire later: `chat.send-message`, `chat.delete-message`, `media.upload`.
 
 **What people do:** browse a tree of groups and sub-groups, join by link, leave, and (admins) create, invite, block, archive and delete groups.
 
-![Groups tab | Tree opened level by level | Group info | Create a group](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/08-groups-tree.jpg)
+![Groups tab | Tree opened level by level | Group info | Create a group](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/08-groups-tree.jpg)
 
-![Join link page | Leave: two choices | Delete confirmation | Deleted, with Undo](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/09-groups-join-link.jpg)
+![Join link page | Leave: two choices | Delete confirmation | Deleted, with Undo](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/09-groups-join-link.jpg)
 
 **What is on the screen**
 
@@ -336,11 +336,11 @@ Wire later: `chat.send-message`, `chat.delete-message`, `media.upload`.
 
 The whole group info page, top to bottom, and the join link as a signed-out person sees it:
 
-![Group info, full length (admin view) | Join link opened while signed out](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/10-groups-group-info-full.jpg)
+![Group info, full length (admin view) | Join link opened while signed out](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/10-groups-group-info-full.jpg)
 
 **States:** loading, empty ("You're not in a group yet", or "No groups yet" with Create for admins), error with retry, offline.
 
-![Empty | Error](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/11-states-groups-empty.jpg)
+![Empty | Error](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/11-states-groups-empty.jpg)
 
 **Phases**
 
@@ -363,7 +363,7 @@ Wire later: `groups.crud`, `groups.join-link`, `members.invite`, `roles.permissi
 
 **What people do:** see a month, pick a day, read its events, and choose which calendars to show. Admins also choose who has each calendar.
 
-![Month with colored dots and the day's agenda | Event details | Empty](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/12-calendar-month.jpg)
+![Month with colored dots and the day's agenda | Event details | Empty](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/12-calendar-month.jpg)
 
 **Rules**
 
@@ -388,7 +388,7 @@ Wire later: `calendar.events`.
 
 **What people do:** see app news inside the app, get pushed when something arrives, and choose what they are notified about.
 
-![A push shown as a banner at the top, above the in-app notice | What's new | Notification settings](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/13-notifications-push-banner.jpg)
+![A push shown as a banner at the top, above the in-app notice | What's new | Notification settings](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/13-notifications-push-banner.jpg)
 
 **Flows**
 
@@ -416,9 +416,9 @@ Wire later: `notifications.in-app-banner`, `notifications.push`.
 
 **What people do:** call one person or a group, with or without video, within a daily time allowance.
 
-![First call: our own permission sheet | On a call | Minimized: green bar | Incoming call](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/14-calls-permission-sheet.jpg)
+![First call: our own permission sheet | On a call | Minimized: green bar | Incoming call](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/14-calls-permission-sheet.jpg)
 
-![Call ended | Account, Calls: today's time and recent calls](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/15-calls-ended-sheet.jpg)
+![Call ended | Account, Calls: today's time and recent calls](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/15-calls-ended-sheet.jpg)
 
 **Flows**
 
@@ -450,9 +450,9 @@ Wire later: `calls.service`.
 
 **What people do:** edit their profile, choose how media downloads, see what will be deleted, back up and move chats to a new phone.
 
-![Settings home | Edit profile | Storage and data | Backup and deletion rules](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/H1-account-profile-data.jpg)
+![Settings home | Edit profile | Storage and data | Backup and deletion rules](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/H1-account-profile-data.jpg)
 
-![Settings home, full length](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/K0-settings-home-full.jpg)
+![Settings home, full length](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/K0-settings-home-full.jpg)
 
 **What is on the Account tab (the settings home):** your profile card (tap to edit), "Chat as" for organization members, then grouped rows with a round icon, a title and one line, like WhatsApp and iPhone settings: **Your account, Privacy, Chats, Notifications, Storage and data, Calls, Accessibility**; then **Plan and add-ons, Invite a friend, Add to home screen** (until installed); then **Help** and **What's new**; **Sign out** and the version at the bottom. Part K describes the settings pages in detail.
 
@@ -480,9 +480,9 @@ Wire later: `profile.edit`, `data.retention`, `data.backup`.
 
 **What people do:** use the free plan with ads, or buy add-ons that raise limits and remove ads.
 
-![Plan and add-ons | Add more room | Ad row after the third chat | Ad banner under the chat header](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/18-account-plan.jpg)
+![Plan and add-ons | Add more room | Ad row after the third chat | Ad banner under the chat header](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/18-account-plan.jpg)
 
-![Plan and add-ons, full length](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/19-account-plan-full.jpg)
+![Plan and add-ons, full length](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/19-account-plan-full.jpg)
 
 **Rules**
 
@@ -507,7 +507,7 @@ Wire later: `monetization.ads`, `monetization.purchases`, `config.limits`.
 
 ### Part J. Platform: install, permissions, offline and native feel  (NFR-04, DEV-01 to DEV-04)
 
-![Add to Home Screen, iPhone | Offline banner, cached list stays](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/20-install-iphone-guide.jpg)
+![Add to Home Screen, iPhone | Offline banner, cached list stays](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/20-install-iphone-guide.jpg)
 
 - **Add to home screen (web version):** a card under the notice on the chat list on phones, and Account, Add to home screen. Android gets one button; iPhone gets one line ("Share, then Add to Home Screen"); people inside another app get a link to copy and open in their browser. Closing the card hides it for a week. Nothing shows once installed.
 - **Permissions (NFR-04):** for each (photos, microphone and camera, notifications) our own sheet explains why first. Allow continues to the system request; Not now returns. If denied, the same place shows how to turn it on in settings. Nothing ever asks without explaining.
@@ -535,7 +535,7 @@ The PRD does not list settings pages, but neither store approves a messaging app
 
 **The settings home, your account, and what you can change**
 
-![Settings home | Your account | Change password: wrong current password | Request your data: received](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/K1-settings-account.jpg)
+![Settings home | Your account | Change password: wrong current password | Request your data: received](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/K1-settings-account.jpg)
 
 **What people do:** change their password, ask for a copy of their data, delete their account, choose who sees them, block and report people, read the terms and privacy policy, and set text size, haptics, downloads and notifications.
 
@@ -543,21 +543,21 @@ The PRD does not list settings pages, but neither store approves a messaging app
 
 **Delete account (required by both stores).**
 
-![Delete account | Wrong password is refused | Privacy | Choosing who can see you](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/K2-delete-privacy.jpg)
+![Delete account | Wrong password is refused | Privacy | Choosing who can see you](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/K2-delete-privacy.jpg)
 
 A full page, not a pop-up: what happens (profile, photo and settings deleted; chats you started and files you sent deleted for you; your messages in group chats stay for the group but lose your name and photo; you leave every group and organization; the law-required records are kept only as long as the law requires), a warning if add-ons are active because deleting the account does not cancel them (with a link to manage them in the store), the password again, a red Delete button, and a web address for people who no longer have the app. After deleting, the welcome screen says the account was deleted. The deletion must really remove the account and its data on the server, not only switch it off.
 
 **Privacy.** Who can see your online status, profile photo and job title (Everyone, My contacts, Nobody); who can add you to groups (Everyone, My contacts); Blocked contacts; App permissions. Under **Ads and data** are two switches, **Personalized ads** and **Share usage data**, both **off until the person turns them on**. Turning on personalized ads first shows our own explanation (what tracking means), and on iPhone the system's tracking question follows; a refusal leaves ads generic and says how to change it in the phone's settings. Nothing is collected or personalized without the stored consent.
 
-![Our explanation before the tracking question | App permissions | One permission: why, status, where to change | Blocked contacts](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/K3-consent-permissions.jpg)
+![Our explanation before the tracking question | App permissions | One permission: why, status, where to change | Blocked contacts](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/K3-consent-permissions.jpg)
 
 **App permissions** lists photos, microphone, camera and notifications with their status (Allowed, Not allowed, Not asked yet). Each opens a short page: why we ask, the status, and where to change it on that phone, or a button to allow it if it has never been asked.
 
 **Report and block (required for any app with user-generated content).**
 
-![Long press a message: Report | Reason, details, optional block | Report sent: private, within 24 hours | Block asks first](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/K4-report.jpg)
+![Long press a message: Report | Reason, details, optional block | Report sent: private, within 24 hours | Block asks first](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/K4-report.jpg)
 
-![Contact info: Block and Report | A blocked chat: no composer, Unblock | Report a group | No blocked contacts](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/K5-block-states.jpg)
+![Contact info: Block and Report | A blocked chat: no composer, Unblock | Report a group | No blocked contacts](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/K5-block-states.jpg)
 
 - **Report** is on every message from someone else (long press), on a person (contact info) and on a group (group info). The sheet asks for a reason (spam, harassment or bullying, hate speech, violence or threats, sexual content, scam or fraud, something else), optional details, and offers to block the person in the same step. It says the report is private, the person is not told who reported, and that it is looked at within 24 hours.
 - **Block** is in contact info and asks first: they cannot message or call you and they are not told. In a blocked chat the message field is replaced by "You blocked X. Unblock to send messages or call." with an Unblock button, and the call buttons stop working. Blocked contacts lists everyone blocked, with Unblock. The server must enforce blocking.
@@ -565,13 +565,13 @@ A full page, not a pop-up: what happens (profile, photo and settings deleted; ch
 
 **Legal pages and consent at sign-up.**
 
-![Sign up: terms, privacy, minimum age | Privacy Policy | Help | Open-source licenses and credits](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/K6-legal-help.jpg)
+![Sign up: terms, privacy, minimum age | Privacy Policy | Help | Open-source licenses and credits](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/K6-legal-help.jpg)
 
 Terms of Service, Privacy Policy, Community guidelines and Open-source licenses open **without an account**, because people agree to them before they have one. Sign-up says "By creating an account you agree to the Terms of Service and the Privacy Policy, and you confirm that you are at least 16 years old", and the welcome screen links the terms and privacy policy. Help also has Help center, Contact us (opens the mail app with the app version filled in) and the app version. The licenses page must credit the Solar icons (480 Design, CC BY 4.0) and Poppins. The in-app text is a draft: counsel must replace it, and the real support, help and deletion web addresses must replace the placeholders.
 
 **Storage and data, Chats, Accessibility, Notifications.**
 
-![Manage storage | Chats | Accessibility: message text size | Large text in a chat](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/K7-storage-chats-accessibility.jpg)
+![Manage storage | Chats | Accessibility: message text size | Large text in a chat](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/K7-storage-chats-accessibility.jpg)
 
 - **Storage and data:** Media auto-download (Always, Wi-Fi only, Never), Use less data for calls, Manage storage (what the device holds per chat, with Free up) and the backup, transfer and deletion rules page.
 - **Chats:** photo upload quality (Standard sends smaller photos; Original sends full size) and a link to chat backup and transfer.
@@ -580,11 +580,11 @@ Terms of Service, Privacy Policy, Community guidelines and Open-source licenses 
 
 **Subscription terms (with Part I).**
 
-![Notifications | Add-on terms before subscribing | After deleting: welcome says it worked | Terms and privacy on the welcome screen](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/K8-notifications-plan-delete.jpg)
+![Notifications | Add-on terms before subscribing | After deleting: welcome says it worked | Terms and privacy on the welcome screen](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/K8-notifications-plan-delete.jpg)
 
 Before a person subscribes the screen states the price and period, that payment is charged to their store account, that it renews automatically unless auto-renew is turned off at least 24 hours before the end of the period, where to manage or cancel it, and links to the Terms and Privacy Policy. The Plan screen has Restore purchases and a Manage in App Store / Google Play row, and says that deleting the app or the account does not cancel a subscription.
 
-![Settings home, full length](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/K0-settings-home-full.jpg)
+![Settings home, full length](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/K0-settings-home-full.jpg)
 
 **Phases**
 
@@ -605,7 +605,7 @@ Four additions on top of the earlier parts. Group taps already go straight to th
 
 **The Tools tab and Invite people**
 
-![Tools tab | Calendar, under Tools | Invite people: QR code and Send invitation | Send invitation without a share sheet](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/L1-tools-invite.jpg)
+![Tools tab | Calendar, under Tools | Invite people: QR code and Send invitation | Send invitation without a share sheet](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/L1-tools-invite.jpg)
 
 **What people do:** open everyday extras from one page, and invite people to the app by showing a QR code or sending a link.
 
@@ -626,7 +626,7 @@ Four additions on top of the earlier parts. Group taps already go straight to th
 
 **Online, away, offline and last seen**
 
-![Online in the chat header | Offline tag in a people list | Last seen in the header | Contact info: tag and last seen](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/L2-presence.jpg)
+![Online in the chat header | Offline tag in a people list | Last seen in the header | Contact info: tag and last seen](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/L2-presence.jpg)
 
 - **Dots:** a green dot on a photo for online, an amber one for away, none for offline (chat list, people lists, members, search).
 - **Tags:** a small pill that says **Online**, **Away** or **Offline** in people lists (new chat, group members) and in contact info.
@@ -637,7 +637,7 @@ Four additions on top of the earlier parts. Group taps already go straight to th
 
 **Phone number and ID number (optional)**
 
-![Sign up: optional phone and ID number | Edit profile | Privacy: last seen and phone number | Contact info shows a shared phone number](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/L3-profile-fields.jpg)
+![Sign up: optional phone and ID number | Edit profile | Privacy: last seen and phone number | Contact info shows a shared phone number](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/L3-profile-fields.jpg)
 
 - **Sign up:** both fields are behind an "Add phone number or ID number (optional)" link under the form, so sign up stays short. An invalid value opens the fields and shows the reason.
 - **Edit profile:** both fields are always there. Clearing a field removes it. **Your account** shows the phone number (or "Not added") and opens Edit profile.
@@ -695,11 +695,11 @@ Springs are described by how quick they are and how much they bounce. Build them
 
 ### The same moments as film strips
 
-![Opening a chat: the conversation slides in from the right while the list moves back and dims, finished in about 330 ms.](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/21-motion-open-chat.jpg)
+![Opening a chat: the conversation slides in from the right while the list moves back and dims, finished in about 330 ms.](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/21-motion-open-chat.jpg)
 
-![A sheet rising over a dimmed screen.](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/22-motion-sheet.jpg)
+![A sheet rising over a dimmed screen.](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/22-motion-sheet.jpg)
 
-![Swipe back: the screen tracks the finger, the list underneath moves and brightens as it is revealed.](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/23-motion-swipe-back.jpg)
+![Swipe back: the screen tracks the finger, the list underneath moves and brightens as it is revealed.](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/23-motion-swipe-back.jpg)
 
 ### Haptics (the tap you feel)
 
@@ -748,9 +748,9 @@ The prototype is tested in an emulator. On real devices check: haptic feel, Safa
 
 A screen is not done until all of these exist. These are the shared patterns.
 
-![Loading: skeleton rows, never a lone spinner | Empty: says what is missing, offers the next step | Error: what happened, Try again | Offline: banner, cached content stays](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/24-states-chat-list-slow.jpg)
+![Loading: skeleton rows, never a lone spinner | Empty: says what is missing, offers the next step | Error: what happened, Try again | Offline: banner, cached content stays](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/24-states-chat-list-slow.jpg)
 
-![Message sending: faded with a clock | Message failed: red outline, "Not sent. Tap to retry" | Groups, empty | Calendar, empty](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/2c5dc27da0e6bb6fedba25b0da0f0bba3ff949b1/docs/handover/images/25-states-message-sending.jpg)
+![Message sending: faded with a clock | Message failed: red outline, "Not sent. Tap to retry" | Groups, empty | Calendar, empty](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/c2b096f4647053a32693a927ffe392896cce55bc/docs/handover/images/25-states-message-sending.jpg)
 
 **Rules that apply everywhere**
 
