@@ -135,3 +135,4 @@ See `docs/decisions/README.md` and the PRD "Open questions".
 - Review panel revamped: quick A|B switch, Compare tab with verdicts and copyable summary, States and Motion tabs.
 - Chat header: the name opens contact info (direct, announcements); groups open group info.
 - 2026-12-07: Whole app recolored to the reference: deep-blue headers, light-blue pages, bright blue accents, red unread badges and dot.
+- 2026-12-23: Header re-check on every phone screen. One height and spacing everywhere; the Chats header stays in place on scroll; blue behind the status bar; group info scrolls on phones; a minimized call bar no longer covers the header; calendar filters line up with the page.

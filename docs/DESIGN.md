@@ -150,3 +150,6 @@ Rules: move only transform and opacity; every gesture follows the finger and han
 
 ## Color theme (2026-12)
 Deep-blue gradient headers (`--header-bg`) with white text and icons on every top bar, light-blue page ground (`--page-bg`), bright blue primary, red (`--unread`) count badges and dot for unread chats (muted chats stay grey). Palette follows the designer's reference image. All values live in `src/styles/tokens.css`; screens never use raw colors.
+
+### Header
+Every screen uses one header: 68px under the status bar (8 above, 48 content, 12 below), rounded bottom, 16px to the first thing on the page (`--header-h`, `--header-gap`). It stays in place while the page scrolls, and in Chats also during pull to refresh. The blue runs behind the phone's clock; screens without a header (sign in, welcome) get a blue strip there. A chat keeps a flat bottom edge. A minimized call bar pushes the header down and never covers its buttons.

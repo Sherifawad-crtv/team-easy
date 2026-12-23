@@ -42,16 +42,19 @@
 .rail__item.is-active .navbar__ind { background: var(--primary-container); color: var(--on-primary-container); }
 
 /* ---------- Top bar ---------- */
-.bar {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
-  padding: calc(var(--safe-top) + var(--s-4)) var(--s-5) var(--s-2);
+/* One blue header for every screen: same height, same padding, rounded bottom. */
+.bar, .searchrow, .gdetail__bar {
+  display: flex; align-items: center;
+  min-height: calc(var(--safe-top) + var(--header-h)); padding: calc(var(--safe-top) + var(--s-3)) var(--s-5) var(--s-4);
+  background: var(--header-bg); color: var(--on-header); border-radius: 0 0 var(--shape-xl) var(--shape-xl);
 }
+.bar { justify-content: space-between; gap: var(--s-4); }
 .bar__title { font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -0.3px; color: var(--on-header); }
 .bar__action { display: none; }
 
 /* Plain pages (account, results) */
 .page { min-height: calc(100dvh - var(--nav-h) - var(--safe-bottom)); background: var(--page-bg); }
-.page__body { padding: var(--s-4) var(--s-5) var(--s-8); max-width: 720px; margin: 0 auto; }
+.page__body { padding: var(--header-gap) var(--s-5) var(--s-8); max-width: 720px; margin: 0 auto; }
 .page .bar { max-width: 720px; margin: 0 auto; }
 .surface { background: var(--page-bg); }
 
@@ -63,7 +66,9 @@
 .chats[data-open='true'] .chats__list { display: none; }
 .chats[data-open='true'] .chats__pane { display: block; }
 
-.searchrow { background: var(--header-bg); display: flex; align-items: center; gap: var(--s-3); padding: calc(var(--safe-top) + var(--s-4)) var(--s-5) var(--s-3); }
+.bar + .chats__scroll { padding-top: var(--header-gap); }
+/* The search header stays put while the chats scroll, or are pulled down to refresh, under it. */
+.searchrow { gap: var(--s-3); position: sticky; top: 0; z-index: 3; margin-bottom: var(--header-gap); transform: translateY(calc(var(--pull, 0px) * -1)); }
 .search {
   display: flex; align-items: center; gap: var(--s-4); flex: 1; min-width: 0; padding: 0 var(--s-5); min-height: 48px;
   border-radius: var(--shape-full); background: var(--surface-container-lowest); color: var(--on-surface-variant);
@@ -80,6 +85,7 @@
 .newchat:active { border-radius: var(--shape-md); transform: scale(0.95); }
 .chips { display: flex; gap: var(--s-3); padding: 0 var(--s-5) var(--s-3); overflow-x: auto; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
+.page__body > .chips { margin-left: calc(var(--s-5) * -1); margin-right: calc(var(--s-5) * -1); }
 
 /* Rows run edge to edge, no cards, no dividers */
 .chat-row, .pinned {
@@ -222,7 +228,6 @@
   .convo { height: 100dvh; }
   .convo__back { display: none; }
   .empty--pane { display: flex; height: 100%; justify-content: center; }
-  .page__body { padding-top: var(--s-6); }
 }
 
 /* ---------- Attachments in the conversation ---------- */
@@ -271,9 +276,10 @@ mark { background: color-mix(in srgb, var(--accent) 28%, transparent); color: in
 .gerror { position: fixed; left: var(--gutter); right: var(--gutter); bottom: calc(var(--safe-bottom) + var(--nav-h) + 64px); z-index: 60; }
 
 .gdetail { display: flex; flex-direction: column; min-height: 100dvh; background: var(--page-bg); }
-.gdetail__bar { background: var(--header-bg); color: var(--on-header); display: flex; align-items: center; gap: var(--s-2); padding: calc(var(--safe-top) + var(--s-3)) var(--s-3) var(--s-2); }
-.gdetail__barTitle { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--on-header); }
-.gdetail__body { flex: 1; padding: var(--s-3) var(--s-5) calc(var(--safe-bottom) + var(--s-8)); max-width: 640px; width: 100%; margin: 0 auto; }
+.chats__pane > .gdetail { height: 100dvh; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.gdetail__bar { flex: none; position: sticky; top: 0; z-index: 3; gap: var(--s-2); padding-left: var(--s-2); }
+.gdetail__barTitle { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.3px; }
+.gdetail__body { flex: 1; padding: var(--s-6) var(--s-5) calc(var(--safe-bottom) + var(--s-8)); max-width: 640px; width: 100%; margin: 0 auto; }
 .ghead { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); text-align: center; }
 .ghead__name { overflow-wrap: anywhere; margin-top: var(--s-3); }
 .ghead__path { overflow-wrap: anywhere; }
@@ -308,7 +314,6 @@ mark { background: color-mix(in srgb, var(--accent) 28%, transparent); color: in
 @media (min-width: 1024px) {
   .snackbar { bottom: var(--s-5); left: calc(88px + var(--gutter)); margin: 0; }
   .gerror { bottom: var(--s-5); }
-  .chats__pane > .gdetail { height: 100dvh; min-height: 0; overflow-y: auto; }
   .gdetail__bar { display: none; }
 }
 
@@ -400,7 +405,9 @@ ul.card > li + li { border-top: 1px solid var(--outline-variant); }
 .call__pulse { position: absolute; width: 120px; height: 120px; border-radius: 50%; background: rgb(255 255 255 / 0.25); animation: ring 1.8s var(--spring-slow-effects) infinite; }
 @keyframes ring { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.9); opacity: 0; } }
 .call__controls--incoming { gap: var(--s-9); margin-top: var(--s-9); }
-.callbar { position: fixed; z-index: 90; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: var(--s-3); min-height: calc(var(--safe-top) + 44px); padding: var(--safe-top) var(--s-5) 0; border: 0; background: var(--success); color: #fff; font-size: 14px; font-weight: 600; text-align: left; }
+.callbar { position: fixed; z-index: 90; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: var(--s-3); min-height: calc(var(--status-bar) + var(--callbar-h)); padding: var(--status-bar) var(--s-5) 0; border: 0; background: var(--success); color: #fff; font-size: 14px; font-weight: 600; text-align: left; }
+/* A minimized call sits above the header, never on top of its buttons. */
+.shell:has(.callbar) .shell__main { --safe-top: calc(var(--status-bar) + var(--callbar-h)); }
 .callbar__text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .callbar__time { font-variant-numeric: tabular-nums; }
 .crow { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-3) var(--s-4); }
@@ -509,22 +516,15 @@ ul.card > li + li { border-top: 1px solid var(--outline-variant); }
 .contact__actions .btn { gap: var(--s-2); }
 
 /* ---------- Deep-blue headers: white text and icons on the blue top area ---------- */
-.bar, .convo__bar, .gdetail__bar { --header-ink: var(--on-header); }
-.bar { background: var(--header-bg); color: var(--on-header); padding-bottom: var(--s-3); }
 .bar .icon-btn, .convo__bar .icon-btn, .gdetail__bar .icon-btn, .bar .newchat { color: var(--on-header); }
 .bar .icon-btn:hover, .convo__bar .icon-btn:hover, .gdetail__bar .icon-btn:hover { background: rgb(255 255 255 / 0.14); }
 .bar .icon-btn:active, .convo__bar .icon-btn:active, .gdetail__bar .icon-btn:active { background: rgb(255 255 255 / 0.22); }
 .bar .btn--tertiary { color: var(--on-header); }
 .bar .btn--tertiary:hover { background: rgb(255 255 255 / 0.14); }
 .convo__bar .convo__title, .convo__bar button { color: var(--on-header); }
-.convo__sub.is-online { color: var(--header-online); }
 .convo__bar .convo__sub.is-online { color: var(--header-online); }
 
-/* ---------- Header shape and spacing: rounded bottom, room before the page content ---------- */
-.bar, .searchrow, .gdetail__bar { border-radius: 0 0 var(--shape-xl) var(--shape-xl); }
-.bar { padding-bottom: var(--s-5); }
-.searchrow { padding-bottom: var(--s-5); margin-bottom: var(--s-4); }
-.page > .bar { margin-bottom: 0; }
-.page__body { padding-top: var(--s-6); }
-.chips { padding-top: var(--s-1); }
-.chats__scroll { padding-top: var(--s-4); }
+/* Screens without a blue header (sign in, welcome, invites): the strip behind the phone's clock is blue too. */
+body:not(:has(.bar, .searchrow, .gdetail__bar, .convo__bar))::before {
+  content: ''; position: fixed; z-index: 4; top: 0; left: 0; right: 0; height: var(--safe-top); background: var(--header-top);
+}

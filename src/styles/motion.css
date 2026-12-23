@@ -122,16 +122,12 @@
   .chats__pane, .chats__list, .dock { transition: opacity 140ms linear; }
 }
 
-/* Large titles tuck away and a hairline appears once the page scrolls. */
+/* Large titles tuck away once the page scrolls. */
 .page > .bar {
   position: sticky; top: 0; z-index: 5;
-  background: var(--header-bg);
-  transition: box-shadow var(--spring-effects-dur) var(--spring-effects);
 }
 .bar__title { transform-origin: left center; transition: transform var(--motion-snappy-dur) var(--motion-snappy); }
-:root[data-scrolled='true'] .page > .bar { box-shadow: 0 0.5px 0 var(--outline-variant); }
 :root[data-scrolled='true'] .page > .bar .bar__title { transform: scale(0.8); }
-.chats__list[data-scrolled='true'] > .bar { box-shadow: 0 0.5px 0 var(--outline-variant); }
 .chats__list[data-scrolled='true'] > .bar .bar__title { transform: scale(0.8); }
 
 /* ---------- M3: sheets and layers you drag (docs/MOTION_PLAN.md) ---------- */
@@ -185,7 +181,10 @@
 .ptr__spin { width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid var(--outline-variant); border-top-color: var(--primary); transform: rotate(calc(var(--pull-p, 0) * 270deg)); }
 .ptr.is-refreshing .ptr__spin { animation: turn 0.8s linear infinite; }
 .ptr__content { position: relative; transform: translateY(var(--pull, 0px)); background: var(--page-bg); }
-.ptr.is-settling .ptr__content, .ptr.is-settling .ptr__ind { transition: transform var(--motion-smooth-dur) var(--motion-smooth), opacity var(--spring-effects-dur) var(--spring-effects); }
+.ptr.is-settling .ptr__content, .ptr.is-settling .searchrow, .ptr.is-settling .ptr__ind { transition: transform var(--motion-smooth-dur) var(--motion-smooth), opacity var(--spring-effects-dur) var(--spring-effects); }
+
+/* Chats: the header does not move, so the spinner shows just below it. */
+.ptr:has(.searchrow) > .ptr__ind { z-index: 1; top: calc(var(--safe-top) + var(--header-h)); }
 
 /* Rows that appear glide in; rows that are deleted fold away. */
 .row-enter { animation: row-in var(--motion-smooth-dur) var(--motion-smooth) both; }
