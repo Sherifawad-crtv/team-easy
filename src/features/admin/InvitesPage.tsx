@@ -54,9 +54,15 @@ function NewInviteSheet({ onClose, onCreated }: { onClose: () => void; onCreated
         if (await run(async () => { inv = await api.admin.createInvite({ email: forOne ? email : undefined, days }) }) && inv) { track('admin_invite_created', { forOne, days }); setMade(inv) }
       }}>
         {error != null && <ErrorBanner error={error} />}
-        <Segmented label="Who can use it" value={forOne ? 'one' : 'open'} onChange={(v) => setForOne(v === 'one')} options={[{ id: 'open', label: 'Open link' }, { id: 'one', label: 'One person' }]} />
+        <div>
+          <span className="field__label" aria-hidden="true">Who can use it</span>
+          <Segmented label="Who can use it" value={forOne ? 'one' : 'open'} onChange={(v) => setForOne(v === 'one')} options={[{ id: 'open', label: 'Open link' }, { id: 'one', label: 'One person' }]} />
+        </div>
         {forOne && <TextField label="Their email" type="email" value={email} onChange={setEmail} autoFocus error={touched ? emailError : undefined} />}
-        <Segmented label="How long it works" value={days} onChange={setDays} options={[{ id: 7 as const, label: '7 days' }, { id: 30 as const, label: '30 days' }]} />
+        <div>
+          <span className="field__label" aria-hidden="true">How long it works</span>
+          <Segmented label="How long it works" value={days} onChange={setDays} options={[{ id: 7 as const, label: '7 days' }, { id: 30 as const, label: '30 days' }]} />
+        </div>
         <Button type="submit" loading={busy}>Create invite</Button>
       </form>
     </BottomSheet>

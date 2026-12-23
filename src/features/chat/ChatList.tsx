@@ -129,8 +129,6 @@ export function ChatList({ state, activeId, onOpen, onRetry, onNewChat, action, 
 
   return (
     <div className="chat-list">
-      {!online && <div style={{ padding: 'var(--s-3) var(--gutter)' }}><Banner kind="offline" title="You're offline">Messages will send when you're back online.</Banner></div>}
-
       <div className="searchrow">
         <div className="search">
           <IconSearch size={20} />
@@ -138,6 +136,8 @@ export function ChatList({ state, activeId, onOpen, onRetry, onNewChat, action, 
         </div>
         {action}
       </div>
+
+      {!online && <div style={{ padding: '0 var(--gutter) var(--s-3)' }}><Banner kind="offline" title="You're offline">Messages will send when you're back online.</Banner></div>}
 
       {!searching && banner}
 

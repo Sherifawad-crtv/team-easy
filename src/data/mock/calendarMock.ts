@@ -53,16 +53,17 @@ function eventsOn(day: Date): CalendarEvent[] {
   const friday = new Date()
   friday.setDate(friday.getDate() + ((5 - friday.getDay() + 7) % 7))
   if (day.getFullYear() === friday.getFullYear() && day.getMonth() === friday.getMonth() && day.getDate() === friday.getDate()) {
-    out.push({ id: `cal-company:${key}:offsite`, calendarId: 'cal-company', title: 'Company offsite', start: at(day, 0), end: at(day, 23, 59), allDay: true, location: 'Lakeside venue', description: 'The office is closed. Transport leaves from the main entrance at 8:30.' })
+    out.push({ id: `cal-company:${key}:offsite`, calendarId: 'cal-company', title: 'Company offsite', start: at(day, 0), end: at(day, 23, 59), allDay: true, oneOff: true, location: 'Lakeside venue', description: 'The office is closed. Transport leaves from the main entrance at 8:30.' })
   }
-  if (key === '2026-12-25') out.push({ id: `cal-holidays:${key}`, calendarId: 'cal-holidays', title: 'Public holiday', start: at(day, 0), end: at(day, 23, 59), allDay: true, description: 'The office is closed.' })
-  if (key === '2027-1-1') out.push({ id: `cal-holidays:${key}`, calendarId: 'cal-holidays', title: "New Year's Day", start: at(day, 0), end: at(day, 23, 59), allDay: true, description: 'The office is closed.' })
+  if (key === '2026-12-25') out.push({ id: `cal-holidays:${key}`, calendarId: 'cal-holidays', title: 'Public holiday', start: at(day, 0), end: at(day, 23, 59), allDay: true, oneOff: true, description: 'The office is closed.' })
+  if (key === '2027-1-1') out.push({ id: `cal-holidays:${key}`, calendarId: 'cal-holidays', title: "New Year's Day", start: at(day, 0), end: at(day, 23, 59), allDay: true, oneOff: true, description: 'The office is closed.' })
   return out
 }
 
 export function createCalendar(deps: { gate: (base?: number) => Promise<void> }) {
   let cals = seed()
   let oneOffs: CalendarEvent[] = []
+  const deleted = new Set<string>()   // one-off sample events an admin deleted
   let next = 1
   const isAdmin = () => roleStore.get() === 'admin'
   const visible = () => (isAdmin() ? cals : cals.filter((c) => c.assigned.has(ME.id)))
@@ -84,7 +85,7 @@ export function createCalendar(deps: { gate: (base?: number) => Promise<void> })
       const day = new Date(from)
       day.setHours(0, 0, 0, 0)
       for (; day.getTime() < to; day.setDate(day.getDate() + 1)) {
-        for (const e of eventsOn(new Date(day))) if (ids.has(e.calendarId)) out.push(e)
+        for (const e of eventsOn(new Date(day))) if (ids.has(e.calendarId) && !deleted.has(e.id)) out.push(e)
       }
       for (const e of oneOffs) if (ids.has(e.calendarId) && e.start < to && e.end > from) out.push(e)
       return out.sort((a, b) => a.start - b.start)
@@ -125,6 +126,7 @@ export function createCalendar(deps: { gate: (base?: number) => Promise<void> })
       await deps.gate(400)
       if (!isAdmin()) throw new ApiError('not_allowed')
       oneOffs = oneOffs.filter((e) => e.id !== id)
+      deleted.add(id)
     },
   }
   return {
@@ -134,6 +136,6 @@ export function createCalendar(deps: { gate: (base?: number) => Promise<void> })
     forget(personId: string) {
       for (const c of cals) c.assigned.delete(personId)
     },
-    reset: () => { cals = seed(); oneOffs = [] },
+    reset: () => { cals = seed(); oneOffs = []; deleted.clear() },
   }
 }

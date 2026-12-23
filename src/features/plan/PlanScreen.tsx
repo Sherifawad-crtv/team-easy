@@ -12,12 +12,14 @@ import { useAsync } from '../../state/useAsync'
 import { useReviewRole } from '../../state/useReviewRole'
 import { useSubmit } from '../../state/useSubmit'
 import { ErrorBanner } from '../auth/AuthFrame'
+import { PageHead } from '../admin/AdminShell'
 import { UpgradeSheet } from './UpgradeSheet'
 
 const date = (ms: number) => new Date(ms).toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' })
 
-/** Plan and add-ons (MON-03, 04): what you have, the limits that follow, buy, cancel and restore. */
-export function PlanScreen() {
+/** Plan and add-ons (MON-03, 04): what you have, the limits that follow, buy, cancel and restore.
+    `inAdmin` shows the same content as a page of the admin console, without the phone header. */
+export function PlanScreen({ inAdmin = false }: { inAdmin?: boolean }) {
   const navigate = useNavigate()
   const go = useAnimatedNavigate()
   const platform = storePlatform()
@@ -32,15 +34,18 @@ export function PlanScreen() {
   const cancel = useSubmit()
   const refresh = () => { ent.reload(); offers.reload() }
   const admin = role === 'admin'
+  const Page = inAdmin ? 'div' : 'main'   // the console already has a main
   const owned = offers.status === 'ready' ? offers.data.filter((p) => p.owned) : []
 
   return (
-    <main className="page surface fade-in">
-      <header className="bar bar--back">
-        <BackButton onClick={() => navigate('/account')} />
-        <h1 className="bar__title">Plan and add-ons</h1>
-      </header>
-      <div className="page__body stack-lg">
+    <Page className={inAdmin ? 'admin__page admin__plan' : 'page surface fade-in'}>
+      {inAdmin ? <PageHead title="Plan and add-ons" sub="Your limits, and how to raise them" /> : (
+        <header className="bar bar--back">
+          <BackButton onClick={() => navigate('/account')} />
+          <h1 className="bar__title">Plan and add-ons</h1>
+        </header>
+      )}
+      <div className={inAdmin ? 'stack-lg' : 'page__body stack-lg'}>
         {ent.status === 'loading' && <div aria-busy="true" aria-label="Loading plan"><Skeleton height={160} radius={28} /></div>}
         {ent.status === 'error' && <ErrorBanner error={ent.error} onRetry={ent.reload} />}
 
@@ -108,6 +113,6 @@ export function PlanScreen() {
           </div>
         </BottomSheet>
       )}
-    </main>
+    </Page>
   )
 }

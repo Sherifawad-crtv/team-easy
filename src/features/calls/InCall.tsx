@@ -49,7 +49,7 @@ export function InCall() {
         </div>
       </header>
 
-      {warning && <div className="call__warn"><Banner kind="offline">{warning}</Banner></div>}
+      {warning && <div className="call__warn"><Banner kind="warning">{warning}</Banner></div>}
 
       {oneToOne ? (
         <div className="call__stage">

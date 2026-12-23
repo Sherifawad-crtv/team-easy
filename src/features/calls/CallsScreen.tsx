@@ -44,7 +44,7 @@ export function CallsScreen() {
           )}
         </section>
 
-        {usage.status === 'ready' && usage.data.usedSeconds >= usage.data.capSeconds && <Banner kind="offline" title="No calling time left today">You can still send messages and files.</Banner>}
+        {usage.status === 'ready' && usage.data.usedSeconds >= usage.data.capSeconds && <Banner kind="warning" title="No calling time left today">You can still send messages and files.</Banner>}
 
         <section aria-label="Recent calls">
           <h2 className="t-title-sm" style={{ marginBottom: 'var(--s-3)' }}>Recent calls</h2>

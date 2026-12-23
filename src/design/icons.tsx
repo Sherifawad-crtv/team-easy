@@ -66,7 +66,7 @@ import {
   VideocameraIcon,
   VideocameraOffIcon,
   VolumeLoudIcon,
-  WiFiNoneIcon,
+  WiFiOffIcon,
 } from '@solar-icons/react/linear'
 import type { ComponentType } from 'react'
 
@@ -95,7 +95,7 @@ export const IconSend = make(ArrowUpIcon)
 export const IconInfo = make(InfoCircleIcon)
 export const IconAlert = make(DangerCircleIcon)
 export const IconCheckCircle = make(CheckCircleIcon)
-export const IconWifiOff = make(WiFiNoneIcon)
+export const IconWifiOff = make(WiFiOffIcon)
 export const IconTrash = make(TrashBinMinimalisticIcon)
 export const IconRetry = make(RestartIcon)
 export const IconCamera = make(CameraIcon)

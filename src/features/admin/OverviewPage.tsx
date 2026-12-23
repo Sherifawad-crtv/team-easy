@@ -34,14 +34,14 @@ export function OverviewPage() {
             <Stat label="Main groups" value={`${data.data.mainGroups} of ${data.data.limits.mainGroups}`} sub="Archived ones don't count" to="/admin/teams" />
             <Stat label="Open invites" value={data.data.activeInvites} sub="Links people can join with" to="/admin/invites" />
             <Stat label="Calendars" value={data.data.calendars} sub="Assigned to people" to="/admin/calendars" />
-            <Stat label="Members per main group" value={data.data.limits.memberCap} sub="The most one main group can hold" to="/account/plan" />
+            <Stat label="Group size limit" value={data.data.limits.memberCap} sub="Members per main group" to="/admin/plan" />
           </div>
 
           <section className="admin__section" aria-label="Needs attention">
             <h2 className="t-title-sm">Needs attention</h2>
             {data.data.nearCap.length === 0 && data.data.pendingMembers === 0 && <p className="t-body-sm muted">Nothing needs you right now.</p>}
             {data.data.nearCap.map((g) => (
-              <Banner key={g.id} kind="offline" title={`${g.name} is nearly full`} actionLabel="See teams" onAction={() => navigate('/admin/teams')}>
+              <Banner key={g.id} kind="warning" title={`${g.name} is nearly full`} actionLabel="See teams" onAction={() => navigate('/admin/teams')}>
                 {g.members} of {g.cap} members, counting its sub-groups. {g.cap - g.members} {g.cap - g.members === 1 ? 'spot' : 'spots'} left.
               </Banner>
             ))}

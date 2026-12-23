@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../../data'
 import { LIMITS } from '../../config/limits'
 import type { DeletedGroup, Group } from '../../data/types'
-import { Banner, Button, Skeleton, Snackbar } from '../../design/ui'
-import { IconPlus } from '../../design/icons'
+import { Banner, Button, IconButton, Skeleton, Snackbar } from '../../design/ui'
+import { IconArchive, IconPlus, IconRetry, IconTrash } from '../../design/icons'
 import { useAsync } from '../../state/useAsync'
 import { useReviewRole } from '../../state/useReviewRole'
 import { useSubmit } from '../../state/useSubmit'
@@ -50,14 +50,13 @@ export function TeamsPage() {
         <div className="atable-wrap">
           <table className="atable">
             <caption className="sr-only">Teams</caption>
-            <thead><tr><th scope="col">Team</th><th scope="col">Level</th><th scope="col">Members</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
+            <thead><tr><th scope="col">Team</th><th scope="col">Members</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
               {rows.map(({ group: g, depth }) => {
                 const slots = childSlots(data.groups, g, data.limits)
                 return (
                   <tr key={g.id} className={g.archived ? 'is-archived' : ''}>
-                    <th scope="row"><span className="atable__name" style={{ paddingLeft: depth * 20 }}>{g.name}</span></th>
-                    <td>{LEVEL_NAME[g.level]}</td>
+                    <th scope="row"><span className="atable__name" style={{ paddingLeft: depth * 20 }}>{g.name}</span><span className="t-caption muted" style={{ paddingLeft: depth * 20 }}>{LEVEL_NAME[g.level]}</span></th>
                     <td>
                       {g.level === 1 ? (
                         <span className="atable__cap">
@@ -72,8 +71,8 @@ export function TeamsPage() {
                     <td className="atable__actions">
                       <Button variant="tertiary" block={false} onClick={() => navigate(`/groups/${g.id}`)}>Open</Button>
                       {!g.archived && !slots.tooDeep && <Button variant="tertiary" block={false} disabled={slots.full} onClick={() => setDialog({ kind: 'create', parent: g })}>Add {g.level === 1 ? 'sub-group' : 'sub-sub-group'}</Button>}
-                      <Button variant="tertiary" block={false} onClick={() => setDialog({ kind: 'archive', group: g })}>{g.archived ? 'Bring back' : 'Archive'}</Button>
-                      <Button variant="tertiary" block={false} onClick={() => setDialog({ kind: 'delete', group: g })}>Delete</Button>
+                      <IconButton label={`${g.archived ? 'Bring back' : 'Archive'} ${g.name}`} title={g.archived ? 'Bring back' : 'Archive'} onClick={() => setDialog({ kind: 'archive', group: g })}>{g.archived ? <IconRetry size={20} /> : <IconArchive size={20} />}</IconButton>
+                      <IconButton label={`Delete ${g.name}`} title="Delete" onClick={() => setDialog({ kind: 'delete', group: g })}><IconTrash size={20} /></IconButton>
                     </td>
                   </tr>
                 )

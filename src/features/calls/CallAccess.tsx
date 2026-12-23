@@ -43,7 +43,7 @@ export function CallAccessSheet({ mode, onGranted, onCancel }: { mode: CallMode;
     <BottomSheet title="Calls" onClose={onCancel}>
       {step === 'denied' ? (
         <div className="stack-lg">
-          <Banner kind="offline" title="Microphone access is off">Turn it on in your device settings, then try again. Without it, people can't hear you.</Banner>
+          <Banner kind="warning" title="Microphone access is off">Turn it on in your device settings, then try again. Without it, people can't hear you.</Banner>
           <div className="stack">
             <Button onClick={() => void allow()}>Try again</Button>
             <Button variant="tertiary" onClick={onCancel}>Not now</Button>

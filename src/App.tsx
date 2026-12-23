@@ -143,6 +143,7 @@ export function App() {
             <Route path="invites" element={<InvitesPage />} />
             <Route path="teams" element={<TeamsPage />} />
             <Route path="calendars" element={<CalendarsPage />} />
+            <Route path="plan" element={<PlanScreen inAdmin />} />
           </Route>
           <Route element={<Private />}>
             <Route path="/chats/:id?" element={<ChatsScreen />} />

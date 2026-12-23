@@ -63,7 +63,7 @@ export function NotificationSettingsScreen() {
         {current && (
           <>
             {perm.status === 'denied' ? (
-              <Banner kind="offline" title="Notifications are off on this device">Turn them on in your device settings to get banners when the app is closed.</Banner>
+              <Banner kind="warning" title="Notifications are off on this device">Turn them on in your device settings to get banners when the app is closed.</Banner>
             ) : perm.status !== 'granted' ? (
               <Banner kind="info" title="Allow banners on this device" actionLabel="Turn on" onAction={() => setAsking(true)}>The system needs your OK before we can show banners.</Banner>
             ) : null}
@@ -120,7 +120,7 @@ export function NotificationSettingsScreen() {
         <BottomSheet title="Notifications" onClose={() => { setAsking(false); setDenied(false) }}>
           {denied ? (
             <div className="stack-lg">
-              <Banner kind="offline" title="Notifications are off">Turn them on in your device settings, then try again. Your choices here are saved.</Banner>
+              <Banner kind="warning" title="Notifications are off">Turn them on in your device settings, then try again. Your choices here are saved.</Banner>
               <div className="stack">
                 <Button onClick={() => void allow()}>Try again</Button>
                 <Button variant="tertiary" onClick={() => { setAsking(false); setDenied(false) }}>Close</Button>

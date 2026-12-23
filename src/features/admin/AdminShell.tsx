@@ -1,6 +1,6 @@
 import { NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom'
 import { Banner, Button, Logo } from '../../design/ui'
-import { IconCalendar, IconChart, IconLink, IconPeople, IconUser } from '../../design/icons'
+import { IconCalendar, IconCard, IconChart, IconLink, IconPeople, IconUser } from '../../design/icons'
 import { useSession } from '../../state/session'
 import { useReviewRole } from '../../state/useReviewRole'
 
@@ -10,6 +10,7 @@ const NAV = [
   { to: '/admin/invites', label: 'Invites', icon: IconLink },
   { to: '/admin/teams', label: 'Teams', icon: IconPeople },
   { to: '/admin/calendars', label: 'Calendars', icon: IconCalendar },
+  { to: '/admin/plan', label: 'Plan and add-ons', icon: IconCard },
 ] as const
 
 /** The admin console: sidebar and pages. Built for a desktop browser, readable on a phone. */
@@ -34,14 +35,13 @@ export function AdminShell() {
               <Icon size={20} />{label}
             </NavLink>
           ))}
-          <NavLink to="/account/plan" className="admin__link">Plan and add-ons</NavLink>
         </nav>
         <div className="admin__back"><Button variant="secondary" onClick={() => navigate('/account')}>Back to the app</Button></div>
       </aside>
       <main className="admin__main">
         {role !== 'admin' ? (
           <div className="admin__page">
-            <Banner kind="offline" title="Admins only">You're viewing as a member, and the admin console is only for admins. Ask an admin for help.</Banner>
+            <Banner kind="warning" title="Admins only">You're viewing as a member, and the admin console is only for admins. Ask an admin for help.</Banner>
           </div>
         ) : <Outlet />}
       </main>

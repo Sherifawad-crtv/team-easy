@@ -68,10 +68,12 @@ function NewEventSheet({ calendars, onClose, onCreated }: { calendars: CalendarI
         if (await run(() => api.calendar.createEvent({ calendarId, title: title.trim(), start: startMs, end: endMs, allDay, location: location.trim() || undefined, description: description.trim() || undefined }))) { track('admin_event_created'); onCreated() }
       }}>
         {error != null && <ErrorBanner error={error} />}
-        <label className="field__label" htmlFor="ev-cal">Calendar</label>
-        <select id="ev-cal" className="field__input" value={calendarId} onChange={(e) => setCalendarId(e.target.value)}>
-          {calendars.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
+        <div>
+          <label className="field__label" htmlFor="ev-cal">Calendar</label>
+          <select id="ev-cal" className="field__input" value={calendarId} onChange={(e) => setCalendarId(e.target.value)}>
+            {calendars.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </div>
         <TextField label="Title" value={title} onChange={setTitle} autoFocus error={touched ? problem : undefined} />
         <TextField label="Date" type="date" value={date} onChange={setDate} />
         <label className="check-row"><input type="checkbox" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} /> All day</label>
@@ -93,7 +95,7 @@ function NewEventSheet({ calendars, onClose, onCreated }: { calendars: CalendarI
 export function CalendarsPage() {
   const role = useReviewRole()
   const cals = useAsync(() => api.calendar.calendars(), [role])
-  const events = useAsync(() => { const from = Date.now() - DAY; return api.calendar.events(from, from + 31 * DAY) }, [role])
+  const events = useAsync(() => { const from = new Date().setHours(0, 0, 0, 0); return api.calendar.events(from, from + 30 * DAY) }, [role])
   const [dialog, setDialog] = useState<'calendar' | 'event' | null>(null)
   const [assigning, setAssigning] = useState<CalendarInfo | null>(null)
   const remove = useSubmit()

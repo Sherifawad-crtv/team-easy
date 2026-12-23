@@ -22,7 +22,7 @@ export function PhotoAccessBody({ onGranted, onCancel }: { onGranted: () => void
   if (denied) {
     return (
       <div className="stack-lg">
-        <Banner kind="offline" title="Photo access is off">Turn it on in your device settings, then try again. You can still send documents.</Banner>
+        <Banner kind="warning" title="Photo access is off">Turn it on in your device settings, then try again. You can still send documents.</Banner>
         <div className="stack">
           <Button onClick={() => void allow()}>Try again</Button>
           <Button variant="tertiary" onClick={onCancel}>Back</Button>

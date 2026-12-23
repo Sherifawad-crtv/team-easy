@@ -9,6 +9,7 @@ import { InvitesPage } from '../features/admin/InvitesPage'
 import { MembersPage } from '../features/admin/MembersPage'
 import { OverviewPage } from '../features/admin/OverviewPage'
 import { TeamsPage } from '../features/admin/TeamsPage'
+import { PlanScreen } from '../features/plan/PlanScreen'
 import { SessionProvider } from '../state/session'
 
 beforeEach(async () => {
@@ -30,6 +31,7 @@ const admin = (path: string) =>
             <Route path="members" element={<MembersPage />} />
             <Route path="invites" element={<InvitesPage />} />
             <Route path="teams" element={<TeamsPage />} />
+            <Route path="plan" element={<PlanScreen inAdmin />} />
           </Route>
         </Routes>
       </SessionProvider>
@@ -45,6 +47,14 @@ describe('admin console', () => {
     roleStore.set('member')
     admin('/admin')
     await screen.findByText('Admins only', {}, { timeout: 4000 })
+  })
+
+  it('keeps the plan inside the console', async () => {
+    admin('/admin/plan')
+    await screen.findByText('Free plan', {}, { timeout: 4000 })
+    expect(screen.getByRole('navigation')).toBeTruthy()
+    expect(screen.getAllByRole('main').length).toBe(1)
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
   })
 
   it('lists members in a table and adds one', async () => {
@@ -74,6 +84,9 @@ describe('admin console', () => {
     await screen.findByRole('table', {}, { timeout: 4000 })
     expect(screen.getAllByRole('progressbar').length).toBeGreaterThan(2)
     expect(screen.getByText(/5 of 5 main groups/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Archive Engineering' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Engineering' }))
+    expect(await screen.findByRole('dialog')).toBeTruthy()
     cleanup()
     scenarioStore.set('error')
     admin('/admin/teams')
