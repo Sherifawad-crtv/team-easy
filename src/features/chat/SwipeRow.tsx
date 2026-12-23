@@ -5,7 +5,8 @@ import { rubber, settleRowSwipe } from '../../design/gestures'
 export interface SwipeAction {
   label: string
   icon: ReactNode
-  /** `lead` shows when you swipe right, `trail` when you swipe left. */
+  /** Colour of the button: blue for the main action, grey for the others. */
+  tone?: 'primary' | 'neutral'
   run: () => void
 }
 
@@ -16,10 +17,12 @@ let open: { close: () => void } | null = null
 /**
  * A row you can swipe sideways to reveal an action, the way Mail and Messages do
  * on iPhone. It follows the finger, a long swipe runs the action at once, a
- * short one leaves the button showing, and only one row is open at a time. The
+ * short one leaves the buttons showing, and only one row is open at a time. `lead`
+ * shows when you swipe right, `trail` when you swipe left; the last one of `trail` sits
+ * at the edge and is what a long swipe runs. The
  * same actions are always available from a long press or right click (see the chat list).
  */
-export function SwipeRow({ lead, trail, enabled, children }: { lead: SwipeAction; trail: SwipeAction; enabled: boolean; children: ReactNode }) {
+export function SwipeRow({ lead, trail, enabled, children }: { lead: SwipeAction; trail: SwipeAction[]; enabled: boolean; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const actions = useRef({ lead, trail })
@@ -38,7 +41,7 @@ export function SwipeRow({ lead, trail, enabled, children }: { lead: SwipeAction
     let velocity = 0
     let armed = false
     let mode: 'idle' | 'maybe' | 'drag' | 'ignore' = 'idle'
-    let isOpen = 0 // -REVEAL, 0 or REVEAL
+    let isOpen = 0 // how far it rests open: minus the width of the trail buttons, 0 or REVEAL
 
     const set = (px: number, animate: boolean) => {
       x = px
@@ -87,16 +90,17 @@ export function SwipeRow({ lead, trail, enabled, children }: { lead: SwipeAction
       if (mode !== 'drag') { mode = 'idle'; return }
       mode = 'idle'
       el.classList.remove('is-armed')
-      const r = settleRowSwipe(x - 0, velocity, REVEAL, el.clientWidth)
+      const count = x < 0 ? actions.current.trail.length : 1
+      const r = settleRowSwipe(x, velocity, REVEAL, el.clientWidth)
       if (r === 'commit-lead' || r === 'commit-trail') {
-        const a = r === 'commit-lead' ? actions.current.lead : actions.current.trail
+        const a = r === 'commit-lead' ? actions.current.lead : actions.current.trail[count - 1]
         isOpen = 0
         set(0, true)
         haptic('light')
         a.run()
         if (open === me) open = null
       } else if (r === 'open-lead' || r === 'open-trail') {
-        isOpen = r === 'open-lead' ? REVEAL : -REVEAL
+        isOpen = r === 'open-lead' ? REVEAL : -REVEAL * count
         set(isOpen, true)
         open = me
       } else {
@@ -143,7 +147,9 @@ export function SwipeRow({ lead, trail, enabled, children }: { lead: SwipeAction
         <button type="button" className="swipe__btn swipe__btn--lead" tabIndex={-1} onClick={run(lead)}>{lead.icon}<span>{lead.label}</span></button>
       </div>
       <div className="swipe__trail">
-        <button type="button" className="swipe__btn swipe__btn--trail" tabIndex={-1} onClick={run(trail)}>{trail.icon}<span>{trail.label}</span></button>
+        {trail.map((a) => (
+          <button key={a.label} type="button" className={`swipe__btn swipe__btn--${a.tone === 'primary' ? 'lead' : 'trail'}`} tabIndex={-1} onClick={run(a)}>{a.icon}<span>{a.label}</span></button>
+        ))}
       </div>
       <div className="swipe__content" ref={content}>{children}</div>
     </div>

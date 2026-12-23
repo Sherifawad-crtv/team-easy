@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../../data'
 import { LIMITS } from '../../config/limits'
 import type { DeletedGroup, Group } from '../../data/types'
@@ -27,7 +27,9 @@ export function TeamsPage() {
   const navigate = useNavigate()
   const list = useAsync(() => api.groups.list(), [role])
   const [dialog, setDialog] = useState<Dialog>(null)
-  const [undo, setUndo] = useState<DeletedGroup | null>(null)
+  // Deleting a team from its own page comes back here, where it can be undone.
+  const location = useLocation()
+  const [undo, setUndo] = useState<DeletedGroup | null>((location.state as { deleted?: DeletedGroup } | null)?.deleted ?? null)
   const undoAction = useSubmit()
   const data = list.status === 'ready' ? list.data : null
   const rows = useMemo(() => (data ? flatten(buildTree(data.groups)) : []), [data])
@@ -69,7 +71,7 @@ export function TeamsPage() {
                     </td>
                     <td>{g.archived ? <span className="tag tag--pending">Archived{g.deleteAt ? ` · deleted in ${daysLeftLabel(g.deleteAt).text.replace(' left', '')}` : ''}</span> : <span className="tag">Active</span>}</td>
                     <td className="atable__actions">
-                      <Button variant="tertiary" block={false} onClick={() => navigate(`/groups/${g.id}`)}>Open</Button>
+                      <Button variant="tertiary" block={false} onClick={() => navigate(`/admin/teams/${g.id}`)}>Open</Button>
                       {!g.archived && !slots.tooDeep && <Button variant="tertiary" block={false} disabled={slots.full} onClick={() => setDialog({ kind: 'create', parent: g })}>Add {g.level === 1 ? 'sub-group' : 'sub-sub-group'}</Button>}
                       <IconButton label={`${g.archived ? 'Bring back' : 'Archive'} ${g.name}`} title={g.archived ? 'Bring back' : 'Archive'} onClick={() => setDialog({ kind: 'archive', group: g })}>{g.archived ? <IconRetry size={20} /> : <IconArchive size={20} />}</IconButton>
                       <IconButton label={`Delete ${g.name}`} title="Delete" onClick={() => setDialog({ kind: 'delete', group: g })}><IconTrash size={20} /></IconButton>
@@ -87,7 +89,7 @@ export function TeamsPage() {
       {dialog?.kind === 'delete' && data && <DeleteSheet group={dialog.group} hasSubgroups={data.groups.some((g) => g.parentId === dialog.group.id)} onClose={close} onDeleted={(d) => { close(); setUndo(d); list.reload() }} />}
       {dialog?.kind === 'upgrade' && <UpgradeSheet focus="main_groups_3" onClose={close} onChanged={list.reload} />}
       {undo && (
-        <Snackbar message={`“${undo.name}” deleted`} actionLabel={undoAction.busy ? 'Undoing…' : 'Undo'} durationMs={LIMITS.undoWindowSeconds * 1000} onDone={() => setUndo(null)}
+        <Snackbar message={`“${undo.name}” deleted`} actionLabel={undoAction.busy ? 'Undoing…' : 'Undo'} durationMs={LIMITS.undoWindowSeconds * 1000} onDone={() => { setUndo(null); if (location.state) navigate('.', { replace: true, state: null }) }}
           onAction={async () => { const token = undo.undoToken; if (await undoAction.run(() => api.groups.undoDelete(token))) { setUndo(null); list.reload() } }} />
       )}
     </div>

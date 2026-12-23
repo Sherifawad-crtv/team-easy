@@ -128,7 +128,9 @@ export function Banner({ kind = 'info', title, children, actionLabel, onAction }
 /* ---------- Avatar ---------- */
 
 export function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
+  // Skip parts that are not words, like the bracket in "Amelia (work)".
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  const parts = words.filter((w) => /^[\p{L}\p{N}]/u.test(w)).length ? words.filter((w) => /^[\p{L}\p{N}]/u.test(w)) : words
   if (parts.length === 0) return '?'
   const first = Array.from(parts[0])[0] ?? '?'
   const last = parts.length > 1 ? (Array.from(parts[parts.length - 1])[0] ?? '') : ''

@@ -3,7 +3,7 @@ import type { Attachment, Conversation, Member, Message } from '../types'
 // Seed data is part of the design: long names, emoji, links, big unread
 // counts, a 300-member announcement channel and a nested sub-group.
 
-export const ME = { id: 'me', name: 'Layla Haddad' }
+export const ME = { id: 'me', name: 'Layla Haddad', email: 'layla@acme.example' }
 
 const MIN = 60_000
 const HOUR = 60 * MIN
@@ -13,6 +13,10 @@ const seen = (mins: number) => Date.now() - mins * MIN
 
 /** People who keep their status private: nobody sees them as online or last seen. */
 export const HIDES_STATUS: ReadonlySet<string> = new Set(['u-noor'])
+
+/** Work email addresses in the sample organization. An admin can change one, which is then kept on the person. */
+export const emailOf = (m: Member): string =>
+  m.email ?? `${m.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z\s-]/g, '').trim().split(/\s+/).slice(0, 2).join('.')}@acme.example`
 
 export const MEMBERS: Member[] = [
   { id: 'u-omar', name: 'Omar Al-Fayed', jobTitle: 'Engineering lead', presence: 'online', phone: '+20 100 555 0142' },
@@ -86,6 +90,14 @@ export const CONVERSATIONS: Conversation[] = [
   {
     id: 'c-sam', kind: 'direct', memberId: 'u-sam', title: 'Sam Okafor', presence: 'online',
     lastMessage: 'Thanks Sam, sending the invite flow notes now', lastSender: 'You', lastAt: ago(60 * 80), unread: 0,
+  },
+  {
+    id: 'c-marco', kind: 'direct', memberId: 'u-marco', jobTitle: 'Sales', title: 'Marco Rossi', presence: 'offline',
+    lastMessage: 'All good on my side, we can close this one', lastAt: ago(60 * 24 * 71), unread: 0, archived: true,
+  },
+  {
+    id: 'c-leila', kind: 'direct', memberId: 'u-leila', jobTitle: 'Legal', title: 'Leila Haddad-Moreau', presence: 'offline',
+    lastMessage: 'Signed copy is on its way', lastAt: ago(60 * 24 * 12), unread: 0, archived: true,
   },
 ]
 
@@ -187,7 +199,7 @@ const image = (name: string, size: number, expired = false): Attachment => ({
   kind: 'image', name, size, mime: 'image/svg+xml', url: expired ? undefined : mockImage(name), expired,
 })
 const doc = (name: string, size: number): Attachment => ({
-  kind: 'document', name, size, mime: DOC_MIME[name.split('.').pop() ?? 'pdf'] ?? 'application/octet-stream',
+  kind: 'document', name, size, url: '/sample-document.pdf', mime: DOC_MIME[name.split('.').pop() ?? 'pdf'] ?? 'application/octet-stream',
 })
 
 /** Which seeded messages carry files: [conversation, index from the end, attachment, caption]. */
@@ -203,6 +215,16 @@ const FILES: [string, number, Attachment, string][] = [
   ['c-launch', 4, doc('qa-signoff.pdf', 540_000), 'QA sign-off for review'],
   ['c-amelia', 6, doc('customer-interview-notes.pdf', 780_000), ''],
   ['c-priya', 5, doc('groups-v2-spec.pdf', 1_900_000), 'The spec we talked about'],
+  ['c-product', 13, image('empty-states.png', 1_720_000), 'Empty states, round two'],
+  ['c-product', 17, image('whiteboard-friday.jpg', 2_240_000), ''],
+  ['c-product', 20, doc('research-summary.pptx', 5_100_000), ''],
+  ['c-design-mobile', 14, image('tab-bar-options.png', 940_000), ''],
+  ['c-design-mobile', 16, image('dark-header-test.png', 1_310_000), ''],
+  ['c-launch', 11, image('store-screenshots.png', 3_050_000), 'Store screenshots, final order'],
+  ['c-launch', 15, image('launch-timeline.png', 1_180_000), ''],
+  ['c-support', 6, doc('shift-plan.xlsx', 88_000), 'December shifts'],
+  ['c-support', 9, image('ticket-volume.png', 620_000), ''],
+  ['c-finance', 5, doc('september-close.xlsx', 410_000), ''],
   ['c-general', 8, image('offsite-venue.jpg', 1_100_000), 'Venue for Friday'],
   ['c-general', 3, doc('offsite-schedule.pdf', 330_000), ''],
 ]
@@ -228,6 +250,19 @@ export function withFiles(conversationId: string, list: Message[]): Message[] {
   })
   return list
 }
+
+/** People in the sample phone's address book. Some already use the app (matched by the server). */
+export const DEVICE_CONTACTS: { id: string; name: string; phone?: string; email?: string; memberId?: string }[] = [
+  { id: 'dc-1', name: 'Amelia (work)', phone: '+44 7700 900321', memberId: 'u-amelia' },
+  { id: 'dc-2', name: 'Omar', phone: '+20 100 555 0142', memberId: 'u-omar' },
+  { id: 'dc-3', name: 'Fatima Zahra', email: 'fatima.zahra@acme.example', memberId: 'u-fatima' },
+  { id: 'dc-4', name: 'Adam Novak', phone: '+44 7700 900118' },
+  { id: 'dc-5', name: 'Baba', phone: '+20 100 555 0199' },
+  { id: 'dc-6', name: 'Chiara Bianchi', phone: '+44 7700 900764', email: 'chiara@studio.example' },
+  { id: 'dc-7', name: 'Dentist', phone: '+44 7700 900205' },
+  { id: 'dc-8', name: 'Hana Suzuki', email: 'hana.suzuki@mail.example' },
+  { id: 'dc-9', name: 'Kwame Mensah', phone: '+44 7700 900552' },
+]
 
 /** A couple of files that I sent myself, so both sides show. */
 const MINE = new Set(['build-notes.docx', 'qa-signoff.pdf'])

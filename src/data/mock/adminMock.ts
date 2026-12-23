@@ -6,7 +6,7 @@ import { ApiError } from '../errors'
 import type { AdminInvite, AdminMember, Group, InviteStatus, Member } from '../types'
 import { roleStore } from './role'
 import { scenarioStore } from './scenario'
-import { MEMBERS, ME } from './seed'
+import { MEMBERS, ME, emailOf } from './seed'
 
 const DAY = 86_400_000
 const KEY = 'te.invites'
@@ -29,14 +29,14 @@ function load(): AdminInvite[] {
   return base()
 }
 
-const emailOf = (name: string) => `${name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z\s-]/g, '').trim().split(/\s+/).slice(0, 2).join('.')}@acme.example`
-
 interface Deps {
   gate: (base?: number) => Promise<void>
   /** Main groups with their member counts, and how many groups a person is in. */
   groups: () => Group[]
   groupsOf: (personId: string) => number
   forget: (personId: string) => void
+  /** Someone's name or job title changed: their chats show it too. */
+  renamed: (m: Member) => void
   titleOf: (personId: string) => string | undefined
   activeCalendars: () => number
   limits: () => import('../types').GroupLimits
@@ -45,7 +45,6 @@ interface Deps {
 
 export function createAdmin(deps: Deps) {
   let invites = load()
-  const added = new Map<string, { email: string; titleTag?: string }>()
   const pending = new Set<string>()
   let nextId = 1
 
@@ -63,7 +62,7 @@ export function createAdmin(deps: Deps) {
   }
 
   const toMember = (m: Member): AdminMember => ({
-    id: m.id, name: m.name, email: added.get(m.id)?.email ?? emailOf(m.name), jobTitle: m.jobTitle, titleTag: deps.titleOf(m.id),
+    id: m.id, name: m.name, email: emailOf(m), jobTitle: m.jobTitle, titleTag: deps.titleOf(m.id),
     groups: deps.groupsOf(m.id), status: pending.has(m.id) ? 'pending' : 'active', isMe: false,
   })
 
@@ -85,18 +84,30 @@ export function createAdmin(deps: Deps) {
       needAdmin()
       if (scenarioStore.get() === 'empty') return []
       const q = query.trim().toLowerCase()
-      const me: AdminMember = { id: ME.id, name: ME.name, email: 'layla@acme.example', jobTitle: 'Product designer', groups: deps.groupsOf(ME.id), status: 'active', isMe: true }
+      const me: AdminMember = { id: ME.id, name: ME.name, email: ME.email, jobTitle: 'Product designer', groups: deps.groupsOf(ME.id), status: 'active', isMe: true }
       return [me, ...MEMBERS.map(toMember)].filter((m) => !q || `${m.name} ${m.email}`.toLowerCase().includes(q))
     },
     async addMember(data) {
       await deps.gate(600)
       needAdmin()
       const email = data.email.trim().toLowerCase()
-      if (email.startsWith('taken@') || [...added.values()].some((a) => a.email === email) || MEMBERS.some((m) => emailOf(m.name) === email)) throw new ApiError('member_exists')
-      const m: Member = { id: `u-new-${nextId++}`, name: data.name.trim(), jobTitle: data.jobTitle?.trim() || undefined, presence: 'offline' }
+      if (email.startsWith('taken@') || MEMBERS.some((m) => emailOf(m) === email)) throw new ApiError('member_exists')
+      const m: Member = { id: `u-new-${nextId++}`, name: data.name.trim(), jobTitle: data.jobTitle?.trim() || undefined, presence: 'offline', email }
       MEMBERS.push(m)
-      added.set(m.id, { email })
       pending.add(m.id)
+      return toMember(m)
+    },
+    async updateMember(id, data) {
+      await deps.gate(500)
+      needAdmin()
+      const m = MEMBERS.find((x) => x.id === id)
+      if (!m) throw new ApiError('unknown')
+      const email = data.email.trim().toLowerCase()
+      if (email.startsWith('taken@') || MEMBERS.some((x) => x.id !== id && emailOf(x) === email)) throw new ApiError('member_exists')
+      m.name = data.name.trim()
+      m.email = email
+      m.jobTitle = data.jobTitle?.trim() || undefined
+      deps.renamed(m)
       return toMember(m)
     },
     async removeMember(id) {
@@ -106,7 +117,6 @@ export function createAdmin(deps: Deps) {
       if (i < 0) throw new ApiError('unknown')
       MEMBERS.splice(i, 1)
       pending.delete(id)
-      added.delete(id)
       deps.forget(id)
     },
     async invites() {

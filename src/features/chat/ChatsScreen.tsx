@@ -26,6 +26,15 @@ export function ChatsScreen() {
   const [params, setParams] = useSearchParams()
   const sheet = params.get('new') === '1'
   const setSheet = (on: boolean) => setParams(on ? { new: '1' } : {}, { replace: true })
+  // The archived chats are the same list with other rows, so on desktop the open chat stays beside them.
+  const archivedView = params.get('view') === 'archived'
+  const showArchived = (on: boolean) => {
+    const to = id && !phone ? `/chats/${id}` : '/chats'
+    if (on) navigate(`${to}?view=archived`)
+    else if (location.key !== 'default' && phone) navigate(-1)
+    else navigate(to)
+    if (scroller.current) scroller.current.scrollTop = 0
+  }
   const scroller = useRef<HTMLDivElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const phone = useMedia('(max-width: 1023.98px)')
@@ -61,9 +70,12 @@ export function ChatsScreen() {
     (convId: string, messageId?: string) => {
       const conv = list.status === 'ready' ? list.data.find((c) => c.id === convId) : undefined
       track('chat_opened', { conversation_id: convId, kind: conv?.kind, from_search: Boolean(messageId), ...listTiming.opened() })
-      navigate(messageId ? `/chats/${convId}?m=${encodeURIComponent(messageId)}` : `/chats/${convId}`)
+      const q = new URLSearchParams()
+      if (archivedView) q.set('view', 'archived')
+      if (messageId) q.set('m', messageId)
+      navigate(`/chats/${convId}${q.size ? `?${q}` : ''}`)
     },
-    [list, navigate],
+    [list, navigate, archivedView],
   )
 
   const current: Conversation | undefined = list.status === 'ready' ? list.data.find((c) => c.id === shownId) : undefined
@@ -80,6 +92,8 @@ export function ChatsScreen() {
               onOpen={open}
               onRetry={list.reload}
               onNewChat={() => setSheet(true)}
+              archivedView={archivedView}
+              onArchivedView={showArchived}
               banner={<><UpdatesBanner /><InstallBanner /></>}
               action={
                 <button type="button" className="newchat" aria-label="New chat" onClick={() => setSheet(true)}>

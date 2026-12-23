@@ -16,8 +16,11 @@ const LABEL = { active: 'Active', used: 'Used', expired: 'Expired', revoked: 'Re
 
 function CopyButton({ text }: { text: string }) {
   const [done, setDone] = useState(false)
+  // Some browsers refuse to copy. Then the link itself is shown, to copy by hand.
+  const [blocked, setBlocked] = useState(false)
+  if (blocked) return <span className="linkbox__url">{text}</span>
   return (
-    <Button variant="tertiary" block={false} onClick={() => { void navigator.clipboard?.writeText(text).then(() => { setDone(true); window.setTimeout(() => setDone(false), 2000) }, () => undefined) }}>
+    <Button variant="tertiary" block={false} onClick={() => { void Promise.resolve().then(() => navigator.clipboard.writeText(text)).then(() => { setDone(true); window.setTimeout(() => setDone(false), 2000) }, () => setBlocked(true)) }}>
       {done ? <><IconCheck size={16} /> Copied</> : <><IconCopy size={16} /> Copy link</>}
     </Button>
   )

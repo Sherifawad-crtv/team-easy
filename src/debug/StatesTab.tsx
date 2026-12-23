@@ -15,6 +15,7 @@ export function StatesTab({ onClose }: { onClose: () => void }) {
   const connection = useConnection()
   const role = useReviewRole()
   const [micAccess, setMicAccess] = useState(() => (read('te.perm.microphone', 'ask') === 'denied' ? 'denied' : 'ask'))
+  const [contactAccess, setContactAccess] = useState(() => (read('te.perm.contacts', 'ask') === 'denied' ? 'denied' : 'ask'))
   const [photoAccess, setPhotoAccess] = useState(() => read('te.perm.photos', 'ask'))
   const [, bump] = useState(0)
   return (
@@ -31,6 +32,12 @@ export function StatesTab({ onClose }: { onClose: () => void }) {
       <div className="seg" role="group" aria-label="Photo access">
         {([['ask', 'Ask first', null], ['denied', 'Denied', 'denied']] as const).map(([id, label, value]) => (
           <button key={id} type="button" aria-pressed={photoAccess === id || (id === 'ask' && photoAccess === 'granted')} onClick={() => { simulatePermission('photos', value); setPhotoAccess(id) }}>{label}</button>
+        ))}
+      </div>
+      <p className="t-label">Contacts access</p>
+      <div className="seg" role="group" aria-label="Contacts access">
+        {([['ask', 'Ask first', null], ['denied', 'Denied', 'denied']] as const).map(([id, label, value]) => (
+          <button key={id} type="button" aria-pressed={contactAccess === id} onClick={() => { simulatePermission('contacts', value); setContactAccess(id) }}>{label}</button>
         ))}
       </div>
       <p className="t-label">Mic and camera access</p>

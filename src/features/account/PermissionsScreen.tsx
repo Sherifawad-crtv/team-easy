@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../../data'
 import type { PermissionKind, PermissionStatus } from '../../data/types'
 import { BackButton, BottomSheet, Button, SettingsGroup, SettingsRow, Skeleton } from '../../design/ui'
-import { IconBell, IconCamera, IconMic, IconDocument } from '../../design/icons'
+import { IconBell, IconCamera, IconMic, IconDocument, IconPeople } from '../../design/icons'
 import { track } from '../../analytics'
-import { storePlatform } from '../../state/platform'
+import { whereToChange } from '../media/whereToChange'
 import { useAsync } from '../../state/useAsync'
 import { useSubmit } from '../../state/useSubmit'
 import { ErrorBanner } from '../auth/AuthFrame'
@@ -13,18 +13,12 @@ import { ErrorBanner } from '../auth/AuthFrame'
 type Listed = Exclude<PermissionKind, 'tracking'>
 const KINDS: { kind: Listed; title: string; why: string; icon: React.ReactNode }[] = [
   { kind: 'photos', title: 'Photos', why: 'To send pictures from your library and to choose a profile photo.', icon: <IconDocument size={20} /> },
+  { kind: 'contacts', title: 'Contacts', why: 'To show who in your address book already uses the app, and to invite the others.', icon: <IconPeople size={20} /> },
   { kind: 'microphone', title: 'Microphone', why: 'So people can hear you on calls. Nothing is recorded.', icon: <IconMic size={20} /> },
   { kind: 'camera', title: 'Camera', why: 'To show your video on video calls.', icon: <IconCamera size={20} /> },
   { kind: 'notifications', title: 'Notifications', why: 'To tell you about new messages and calls when the app is closed.', icon: <IconBell size={20} /> },
 ]
 const SAID: Record<PermissionStatus, string> = { granted: 'Allowed', denied: 'Not allowed', unknown: 'Not asked yet' }
-
-function where(title: string): string {
-  const p = storePlatform()
-  if (p === 'ios') return `Open Settings on your iPhone, find this app, then turn ${title} on or off.`
-  if (p === 'android') return `Open Settings, then Apps, this app and Permissions, then choose ${title}.`
-  return `Change it in your browser's site settings for this page.`
-}
 
 /** The permissions the app uses and why. The system owns the answer; this page shows it and says where to change it. */
 export function PermissionsScreen() {
@@ -64,7 +58,7 @@ export function PermissionsScreen() {
                   if (await ask.run(async () => { result = await api.permissions.request(open.kind) })) { track('permission_answered', { kind: open.kind, result }); states.reload(); setOpen(null) }
                 }}>Allow {open.title.toLowerCase()}</Button>
               )}
-              {status !== 'unknown' && <p className="t-body-sm">{where(open.title)}</p>}
+              {status !== 'unknown' && <p className="t-body-sm">{whereToChange(open.title)}</p>}
               <Button variant={status === 'unknown' ? 'tertiary' : 'primary'} onClick={() => setOpen(null)}>{status === 'unknown' ? 'Not now' : 'Done'}</Button>
             </div>
           </BottomSheet>

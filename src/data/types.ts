@@ -43,7 +43,7 @@ export interface SignUpData {
   inviteToken?: string
 }
 
-export type ConversationKind = 'direct' | 'group' | 'general' | 'subgroup'
+export type ConversationKind = 'direct' | 'group' | 'general' | 'subgroup' | 'flight'
 export type Presence = 'online' | 'away' | 'offline'
 
 export interface Conversation {
@@ -61,6 +61,8 @@ export interface Conversation {
   lastSeenAt?: number
   /** Direct chats: their phone number, when they share it with you. */
   phone?: string
+  /** Direct chats: their email address, when you share an organization. */
+  email?: string
   /** Direct chats: the other person's job title. */
   jobTitle?: string
   /** Direct chats: who the other person is, for blocking and reporting. */
@@ -71,6 +73,12 @@ export interface Conversation {
   left?: boolean
   /** The group this chat belongs to, for group chats. */
   groupId?: string
+  /** The flight this chat belongs to (GRP-03). */
+  flightId?: string
+  /** GRP-11: moved out of the main list by this person, for themselves only. */
+  archived?: boolean
+  /** DAT-04: when an archived chat is deleted if nothing new happens in it. Set by the server. */
+  deleteAt?: number
   /** No banners for this chat. */
   muted?: boolean
   /** Marked as unread by hand: shows a dot even with no new messages. */
@@ -120,6 +128,8 @@ export interface Member {
   lastSeenAt?: number
   /** Their phone number, when they added one and share it with you. */
   phone?: string
+  /** Their email address, when you share an organization. */
+  email?: string
 }
 
 export type ChatEvent =
@@ -153,7 +163,7 @@ export interface SearchResults {
   documents: MessageHit[]
 }
 
-export type PermissionKind = 'photos' | 'notifications' | 'microphone' | 'camera' | 'tracking'
+export type PermissionKind = 'photos' | 'contacts' | 'notifications' | 'microphone' | 'camera' | 'tracking'
 export type PermissionStatus = 'unknown' | 'granted' | 'denied'
 
 export interface ProfilePatch {
@@ -202,6 +212,8 @@ export interface GroupMember {
   blocked: boolean
   presence?: Presence
   lastSeenAt?: number
+  phone?: string
+  email?: string
   isMe: boolean
 }
 
@@ -244,6 +256,103 @@ export interface GroupLinkInfo {
   memberCount: number
   invitedBy: string
   alreadyMember: boolean
+}
+
+// ---- Flights (GRP-03, GRP-04) ----
+
+/** Someone taking part in a flight. */
+export interface FlightParty {
+  id: string
+  name: string
+  jobTitle?: string
+  presence?: Presence
+  phone?: string
+  email?: string
+  isMe: boolean
+  /** Made the flight. */
+  isOwner: boolean
+}
+
+export interface FlightTask {
+  id: string
+  title: string
+  assigneeId?: string
+  assigneeName?: string
+  done: boolean
+  doneBy?: string
+  doneAt?: number
+}
+
+/** A short-lived group for one job: the people involved, their tasks and a date it hides itself. */
+export interface Flight {
+  id: string
+  name: string
+  about?: string
+  parties: FlightParty[]
+  tasks: FlightTask[]
+  /** Counted by the server. */
+  tasksDone: number
+  createdAt: number
+  /** GRP-04: when it leaves the list by itself. */
+  hideAt: number
+  /** Past `hideAt`, or hidden by hand. Still readable under Hidden. */
+  hidden: boolean
+  /** DAT-04: when a hidden flight is deleted for good. */
+  deleteAt?: number
+  /** May the signed-in person edit, hide or delete it? */
+  canManage: boolean
+  unread: number
+}
+
+export interface NewFlight {
+  name: string
+  about?: string
+  memberIds: string[]
+  tasks: { title: string; assigneeId?: string }[]
+  hideAt: number
+}
+
+export interface FlightPatch {
+  name?: string
+  about?: string
+  hideAt?: number
+  memberIds?: string[]
+}
+
+// ---- Library (MED-04) ----
+
+/** A team in the library, with how many files it holds. */
+export interface LibraryTeam {
+  groupId: string
+  name: string
+  parent?: string
+  photos: number
+  documents: number
+}
+
+export interface LibraryItem {
+  message: Message
+  groupId: string
+  groupName: string
+}
+
+export interface MediaLibrary {
+  teams: LibraryTeam[]
+  /** Newest first. */
+  items: LibraryItem[]
+}
+
+// ---- Device contacts (DEV-02) ----
+
+export interface DeviceContact {
+  id: string
+  name: string
+  phone?: string
+  email?: string
+  /** Set when this person already uses the app. */
+  memberId?: string
+  jobTitle?: string
+  presence?: Presence
 }
 
 // ---- Calendar (CAL-*) ----
@@ -451,6 +560,13 @@ export interface AdminMember {
 }
 
 export interface NewAdminMember {
+  name: string
+  email: string
+  jobTitle?: string
+}
+
+/** What an admin can correct about a member. */
+export interface AdminMemberPatch {
   name: string
   email: string
   jobTitle?: string

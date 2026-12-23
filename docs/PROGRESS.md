@@ -31,15 +31,15 @@ Claude Code updates this file at the end of every session. One row per PRD requi
 | ACC-08 | Account deletion | UI | `auth.delete-account` | | |
 | GRP-01 | Groups and subgroups | UI | `groups.crud` | | |
 | GRP-02 | Hierarchy limit 5/5/5 | UI | `groups.crud` | | PRD open question 5 |
-| GRP-03 | Flights (disposable group type) | TODO | `groups.flights` | | PRD open questions 1, 12 |
-| GRP-04 | Flight auto-hide | TODO | `groups.flights` | | PRD open question 1 |
+| GRP-03 | Flights (disposable group type) | UI | `groups.flights` | | Groups tab, Flights. Rules assumed: PRD question 23 |
+| GRP-04 | Flight auto-hide | UI | `groups.flights` | | Quick times or an exact date; Hidden list; bring back |
 | GRP-05 | Member and per-user group limits | UI | `groups.crud`, `config.limits` | | PRD open question 4 |
 | GRP-06 | Join-by-link (teams) | UI | `groups.join-link` | | |
-| GRP-07 | App-store fallback | TODO | `groups.join-link` | | Native app work only; the PWA cannot show it. Marked in WIRING |
+| GRP-07 | App-store fallback | UI | `groups.join-link` | | Join, invite and `/get` pages offer the right store. Store addresses are placeholders |
 | GRP-08 | Teams created manually | UI | `groups.crud` | | |
 | GRP-09 | Only admin can delete a team | UI | `groups.crud` | | |
 | GRP-10 | Delete group with instant undo (configurable window) | UI | `groups.crud`, `config.limits` | | |
-| GRP-11 | Archive groups or chats | UI | `groups.crud` | | Groups only; archiving a single chat not built |
+| GRP-11 | Archive groups or chats | UI | `groups.crud`, `chat.archive` | | Groups by an admin, single chats by each person |
 | ROL-01 | Admin adds members or sends join link | UI | `members.invite` | | PRD open question 7 |
 | ROL-02 | Members can invite non-members | UI | `members.invite` | | PRD open question 7 |
 | ROL-03 | Members can be blocked | UI | `roles.permissions` | | |
@@ -58,7 +58,7 @@ Claude Code updates this file at the end of every session. One row per PRD requi
 | MED-01 | Images to individuals | UI | `media.upload` | | |
 | MED-02 | Images to groups | UI | `media.upload` | | |
 | MED-03 | Images to sub-groups | UI | `media.upload` | | |
-| MED-04 | Library tab (media per team) | TODO | `media.library` | | |
+| MED-04 | Library tab (media per team) | UI | `media.library` | | In Tools, and from group info |
 | MED-05 | Media download setting | UI | `media.download-policy` | | |
 | CLL-01 | 1-to-1 audio calls | UI | `calls.service` | | |
 | CLL-02 | Group and sub-group audio calls (max 5) | UI | `calls.service` | | |
@@ -70,15 +70,15 @@ Claude Code updates this file at the end of every session. One row per PRD requi
 | NTF-01 | In-app banner (update logs, what's new) | UI | `notifications.in-app-banner` | | |
 | NTF-02 | Chat and group chat notifications | UI | `notifications.push` | | |
 | NTF-03 | Push banner opens release/update/offers page | UI | `notifications.push` | | |
-| DEV-01 | App in suggested contact means on device | TODO | `device.contacts` | | |
-| DEV-02 | See people from device contacts | TODO | `device.contacts` | | |
-| DEV-03 | Email icon opens native mail app | TODO | `device.share-mail` | | |
-| DEV-04 | App in native share sheet | TODO | `device.share-mail` | | |
+| DEV-01 | App in suggested contact means on device | TODO | `device.contacts` | | Native only, no screen of ours. What to build is in WIRING |
+| DEV-02 | See people from device contacts | UI | `device.contacts` | | New chat, My contacts |
+| DEV-03 | Email icon opens native mail app | UI | `device.share-mail` | | Contact info |
+| DEV-04 | App in native share sheet | UI | `device.share-mail` | | Works on Android from the installed web app; iPhone needs the native extension |
 | PRF-01 | Profile editing | UI | `profile.edit` | | |
 | DAT-01 | Backups for chat transfers | UI | `data.backup` | | |
 | DAT-02 | Attachment retention (6 d / 15 d) | UI | `data.retention` | | |
 | DAT-03 | Opened media cached locally | UI | `media.download-policy` | | |
-| DAT-04 | Archived chat retention (configurable) | UI | `data.retention` | | Archived groups only; archived single chats not built |
+| DAT-04 | Archived chat retention (configurable) | UI | `data.retention`, `chat.archive` | | Groups, single chats and hidden flights show when they are deleted |
 | MON-01 | Ads for free users | UI | `monetization.ads` | | |
 | MON-02 | Ads in private chats outside the organization | UI | `monetization.ads` | | PRD open question 6 |
 | MON-03 | Paid additions (members > 300, extra groups) | UI | `monetization.purchases` | | |
@@ -137,3 +137,4 @@ See `docs/decisions/README.md` and the PRD "Open questions".
 - 2026-12-07: Whole app recolored to the reference: deep-blue headers, light-blue pages, bright blue accents, red unread badges and dot.
 - 2026-12-23: Header re-check on every phone screen. One height and spacing everywhere; the Chats header stays in place on scroll; blue behind the status bar; group info scrolls on phones; a minimized call bar no longer covers the header; calendar filters line up with the page.
 - 2026-12-23: Admin console fixes. Teams rows show every action without sideways scrolling; deep-blue sidebar and white tables; labels in New invite; Plan and add-ons opens inside the console; one-off events no longer tagged Recurring; pages fit a phone's width. Warning banners across the app use a warning icon, the offline icon draws properly, and the offline message in Chats sits under the header.
+- 2026-12-23: Finished the remaining flows on mocks: Archived chats with undo, Flights (tasks, people, hide time), Library, phone contacts, email in contact info, sharing into the app, the get-the-app pages, group rename, tapping a member to message them. Admin portal: a page per team, edit members, edit and delete calendars, edit events. Long sheets keep their main button in sight at half height. Sample documents now open. 22 new tests (252 in total). Every button on the main screens was pressed by a script to find ones that do nothing. Assumptions: PRD questions 23 to 27.

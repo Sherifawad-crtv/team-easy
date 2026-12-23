@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { api } from '../../data'
 import type { AdminMember } from '../../data/types'
-import { Banner, BottomSheet, Button, Skeleton, TextField } from '../../design/ui'
-import { IconPlus, IconSearch } from '../../design/icons'
+import { Banner, BottomSheet, Button, IconButton, Skeleton, TextField } from '../../design/ui'
+import { IconPlus, IconSearch, IconTrash } from '../../design/icons'
 import { track } from '../../analytics'
 import { useAsync } from '../../state/useAsync'
 import { useReviewRole } from '../../state/useReviewRole'
@@ -40,6 +40,31 @@ function AddMemberSheet({ onClose, onAdded }: { onClose: () => void; onAdded: (m
   )
 }
 
+function EditMemberSheet({ member, onClose, onSaved }: { member: AdminMember; onClose: () => void; onSaved: (m: AdminMember) => void }) {
+  const [name, setName] = useState(member.name)
+  const [email, setEmail] = useState(member.email)
+  const [job, setJob] = useState(member.jobTitle ?? '')
+  const { busy, error, run } = useSubmit()
+  const errors = { name: validate.name(name), email: validate.email(email) }
+  const same = name.trim() === member.name && email.trim() === member.email && job.trim() === (member.jobTitle ?? '')
+  return (
+    <BottomSheet title={`Edit ${member.name}`} onClose={onClose}>
+      <form className="stack" noValidate onSubmit={async (e) => {
+        e.preventDefault()
+        if (errors.name || errors.email) return
+        let saved: AdminMember | undefined
+        if (await run(async () => { saved = await api.admin.updateMember(member.id, { name, email, jobTitle: job }) }) && saved) { track('admin_member_edited'); onSaved(saved) }
+      }}>
+        {error != null && <ErrorBanner error={error} />}
+        <TextField label="Full name" value={name} onChange={setName} autoFocus autoComplete="off" error={errors.name} />
+        <TextField label="Work email" type="email" value={email} onChange={setEmail} autoComplete="off" error={errors.email} hint="They sign in with this email." />
+        <TextField label="Job title (optional)" value={job} onChange={setJob} autoComplete="off" />
+        <Button type="submit" loading={busy} disabled={same}>Save</Button>
+      </form>
+    </BottomSheet>
+  )
+}
+
 function TagSheet({ member, onClose, onSaved }: { member: AdminMember; onClose: () => void; onSaved: () => void }) {
   const [tag, setTag] = useState(member.titleTag ?? '')
   const { busy, error, run } = useSubmit()
@@ -68,13 +93,14 @@ function RemoveSheet({ member, onClose, onRemoved }: { member: AdminMember; onCl
   )
 }
 
-/** Everyone in the organization (ROL-01): add, give a title tag, remove. */
+/** Everyone in the organization (ROL-01): add, correct their details, give a title tag, remove. */
 export function MembersPage() {
   const role = useReviewRole()
   const [query, setQuery] = useState('')
   const [debounced, setDebounced] = useState('')
   const [dialog, setDialog] = useState<'add' | null>(null)
   const [tagFor, setTagFor] = useState<AdminMember | null>(null)
+  const [editFor, setEditFor] = useState<AdminMember | null>(null)
   const [removeFor, setRemoveFor] = useState<AdminMember | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   useEffect(() => {
@@ -108,8 +134,9 @@ export function MembersPage() {
                   <td>{m.groups}</td>
                   <td><span className={`tag${m.status === 'pending' ? ' tag--pending' : ''}`}>{m.status === 'pending' ? 'Not signed in' : 'Active'}</span></td>
                   <td className="atable__actions">
+                    {!m.isMe && <Button variant="tertiary" block={false} onClick={() => setEditFor(m)}>Edit</Button>}
                     <Button variant="tertiary" block={false} onClick={() => setTagFor(m)}>Title tag</Button>
-                    {!m.isMe && <Button variant="tertiary" block={false} onClick={() => setRemoveFor(m)}>Remove</Button>}
+                    {!m.isMe && <IconButton label={`Remove ${m.name}`} title="Remove" onClick={() => setRemoveFor(m)}><IconTrash size={20} /></IconButton>}
                   </td>
                 </tr>
               ))}
@@ -118,6 +145,7 @@ export function MembersPage() {
         </div>
       )}
       {dialog === 'add' && <AddMemberSheet onClose={() => setDialog(null)} onAdded={(m) => { setDialog(null); setNotice(`${m.name} was added. We emailed ${m.email}.`); list.reload() }} />}
+      {editFor && <EditMemberSheet member={editFor} onClose={() => setEditFor(null)} onSaved={(m) => { setEditFor(null); setNotice(`${m.name} was updated.`); list.reload() }} />}
       {tagFor && <TagSheet member={tagFor} onClose={() => setTagFor(null)} onSaved={() => { setTagFor(null); list.reload() }} />}
       {removeFor && <RemoveSheet member={removeFor} onClose={() => setRemoveFor(null)} onRemoved={() => { setNotice(`${removeFor.name} was removed.`); setRemoveFor(null); list.reload() }} />}
     </div>

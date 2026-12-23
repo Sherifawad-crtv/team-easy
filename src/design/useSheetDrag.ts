@@ -51,7 +51,11 @@ export function useSheetDrag({ sheet, backdrop, enabled, detents, onClose }: Opt
         dim.style.setProperty('--dim', String(Math.max(0, Math.min(1, 1 - px / height()))))
       }
     }
-    const lock = () => { el.style.overflowY = detents && at > 1 ? 'hidden' : '' }
+    const lock = () => {
+      el.style.overflowY = detents && at > 1 ? 'hidden' : ''
+      // How much of a half-open sheet is below the screen, so its main button (.sheet__cta) stays in sight.
+      el.style.setProperty('--sheet-hidden', `${at}px`)
+    }
 
     const slideTo = (px: number, then?: () => void) => {
       setOffset(px, true)
@@ -63,6 +67,7 @@ export function useSheetDrag({ sheet, backdrop, enabled, detents, onClose }: Opt
     if (detents) {
       el.style.animation = 'none'
       setOffset(height(), false)
+      lock()
       requestAnimationFrame(() => requestAnimationFrame(() => { setOffset(at, true); lock() }))
     }
 

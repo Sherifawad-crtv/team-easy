@@ -2,6 +2,7 @@ import type {
   Account,
   AdminInvite,
   AdminMember,
+  AdminMemberPatch,
   AdminOverview,
   Ad,
   AdSlot,
@@ -17,15 +18,20 @@ import type {
   ChatEvent,
   Conversation,
   DeletedGroup,
+  DeviceContact,
   Entitlements,
+  Flight,
+  FlightPatch,
   Group,
   GroupLinkInfo,
   GroupMember,
   GroupTree,
   LeaveMode,
+  MediaLibrary,
   NewAdminMember,
   NewCalendar,
   NewEvent,
+  NewFlight,
   NewGroup,
   NewInvite,
   Product,
@@ -84,6 +90,8 @@ export interface ChatApi {
   markUnread(conversationId: string): Promise<void>
   /** Swipe action: stop or start banners for one chat (a group chat follows its group's mute). */
   setMuted(conversationId: string, muted: boolean): Promise<void>
+  /** GRP-11: move a 1-to-1 chat to Archived, or bring it back. Only for the person who does it. */
+  setArchived(conversationId: string, archived: boolean): Promise<void>
   searchMembers(query: string): Promise<Member[]>
   /** SRC-02..04: chats, message text and document names, with filters. */
   search(query: string, filters: SearchFilters): Promise<SearchResults>
@@ -109,6 +117,8 @@ export interface GroupApi {
   get(id: string): Promise<Group>
   /** GRP-01, 02, 08: admin only. Rejects past the 5/5/5 hierarchy or the per-user limit. */
   create(data: NewGroup): Promise<Group>
+  /** GRP-08: admin only. Rejects with `name_taken` when a sibling has that name. */
+  rename(id: string, name: string): Promise<Group>
   /** GRP-11 */
   archive(id: string, archived: boolean): Promise<Group>
   /** GRP-09, 10: admin only. The group can be brought back with `undoDelete` for a short window. */
@@ -133,6 +143,36 @@ export interface GroupApi {
   join(token: string): Promise<Group>
 }
 
+/** GRP-03, 04: short-lived groups with people, tasks and a date they hide themselves. */
+export interface FlightApi {
+  /** The flights the signed-in person takes part in, hidden ones included. */
+  list(): Promise<Flight[]>
+  get(id: string): Promise<Flight>
+  create(data: NewFlight): Promise<Flight>
+  /** The person who made it, or an admin. A later `hideAt` brings a hidden flight back. */
+  update(id: string, patch: FlightPatch): Promise<Flight>
+  addTask(id: string, title: string, assigneeId?: string): Promise<Flight>
+  setTaskDone(id: string, taskId: string, done: boolean): Promise<Flight>
+  removeTask(id: string, taskId: string): Promise<Flight>
+  /** Hide it now instead of waiting for `hideAt`. */
+  hide(id: string): Promise<Flight>
+  leave(id: string): Promise<void>
+  /** The person who made it, or an admin. Can be undone for a short window. */
+  remove(id: string): Promise<DeletedGroup>
+  undoDelete(undoToken: string): Promise<Flight>
+  openChat(id: string): Promise<Conversation>
+}
+
+export interface MediaApi {
+  /** MED-04: photos and documents sent in the teams you belong to. Never includes 1-to-1 chats. */
+  library(): Promise<MediaLibrary>
+}
+
+export interface ContactsApi {
+  /** DEV-02: people in the phone's address book, with who already uses the app. Needs the contacts permission. */
+  list(): Promise<DeviceContact[]>
+}
+
 export interface CalendarApi {
   /** CAL-01, 02: members get the calendars assigned to them, admins get all of them. */
   calendars(): Promise<CalendarInfo[]>
@@ -144,8 +184,14 @@ export interface CalendarApi {
   assign(calendarId: string, memberIds: string[]): Promise<void>
   /** Admin only: make a calendar. */
   createCalendar(data: NewCalendar): Promise<CalendarInfo>
+  /** Admin only: rename it, or change its description or colour. */
+  updateCalendar(calendarId: string, data: NewCalendar): Promise<CalendarInfo>
+  /** Admin only: delete it with all its events, for everyone. */
+  deleteCalendar(calendarId: string): Promise<void>
   /** Admin only: add a one-off event. */
   createEvent(data: NewEvent): Promise<CalendarEvent>
+  /** Admin only: change a one-off event. */
+  updateEvent(eventId: string, data: NewEvent): Promise<CalendarEvent>
   /** Admin only: delete a one-off event. */
   deleteEvent(eventId: string): Promise<void>
 }
@@ -156,6 +202,8 @@ export interface AdminApi {
   members(query: string): Promise<AdminMember[]>
   /** ROL-01: add someone directly. They get an email to finish signing up. */
   addMember(data: NewAdminMember): Promise<AdminMember>
+  /** Correct someone's name, email or job title. Rejects with `member_exists` when the email is in use. */
+  updateMember(memberId: string, data: AdminMemberPatch): Promise<AdminMember>
   removeMember(memberId: string): Promise<void>
   /** ACC-05: invites that let people join the organization. */
   invites(): Promise<AdminInvite[]>
@@ -258,6 +306,9 @@ export interface Api {
   chat: ChatApi
   profile: ProfileApi
   groups: GroupApi
+  flights: FlightApi
+  media: MediaApi
+  contacts: ContactsApi
   calendar: CalendarApi
   notifications: NotificationsApi
   data: DataApi

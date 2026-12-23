@@ -54,14 +54,14 @@ The review tools are hidden in the product. Open the app once with `?review` in 
 
 ## Not built, and why
 
-- Flights (GRP-03, GRP-04): waiting on product answers (PRD open questions).
-- Store fallback for purchases (GRP-07): native only.
+- The app inside the phone's own Contacts app (DEV-01): native only, there is no screen of ours. See `device.contacts` in WIRING.
+- Sharing into the app on iPhone (DEV-04) needs a native share extension that opens `/share`; Android works from the installed web app.
 - Read receipts and typing indicators: scope not confirmed.
 - Real calls, push, payments, ads, backup: placeholders only.
 
 ## Open items for product
 
-PRD "Open questions" lists the assumptions made (attachments, groups, phase 3, calls, monetization, admin). Please confirm or correct them before wiring.
+PRD "Open questions" lists the assumptions made (attachments, groups, phase 3, calls, monetization, admin, flights, archived chats, contacts, library). Please confirm or correct them before wiring.
 
 ## Needs a real-device check
 

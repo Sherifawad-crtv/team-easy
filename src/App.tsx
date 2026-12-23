@@ -10,6 +10,7 @@ import { AppShell } from './features/shell/AppShell'
 import { SessionProvider, useSession } from './state/session'
 import { useTextSize } from './state/settings'
 
+import { pendingShare } from './features/share/shared'
 import { pendingJoin } from './features/groups/pendingJoin'
 
 // Screens people open less often load on demand, then are fetched quietly once the app is idle
@@ -27,6 +28,12 @@ function reviewTools(): boolean {
 }
 
 const screens = {
+  FlightsScreen: () => import('./features/flights/FlightsScreen').then((m) => ({ default: m.FlightsScreen })),
+  NewFlightScreen: () => import('./features/flights/NewFlightScreen').then((m) => ({ default: m.NewFlightScreen })),
+  LibraryScreen: () => import('./features/library/LibraryScreen').then((m) => ({ default: m.LibraryScreen })),
+  ShareScreen: () => import('./features/share/ShareScreen').then((m) => ({ default: m.ShareScreen })),
+  GetAppScreen: () => import('./features/install/GetAppScreen').then((m) => ({ default: m.GetAppScreen })),
+  TeamPage: () => import('./features/admin/TeamPage').then((m) => ({ default: m.TeamPage })),
   InvitePeopleScreen: () => import('./features/tools/InvitePeopleScreen').then((m) => ({ default: m.InvitePeopleScreen })),
   ToolsScreen: () => import('./features/tools/ToolsScreen').then((m) => ({ default: m.ToolsScreen })),
   YourAccountScreen: () => import('./features/account/YourAccountScreen').then((m) => ({ default: m.YourAccountScreen })),
@@ -58,6 +65,12 @@ const screens = {
   NotificationSettingsScreen: () => import('./features/notifications/NotificationSettingsScreen').then((m) => ({ default: m.NotificationSettingsScreen })),
   UpdatesScreen: () => import('./features/notifications/UpdatesScreen').then((m) => ({ default: m.UpdatesScreen })),
 }
+const FlightsScreen = lazy(screens.FlightsScreen)
+const NewFlightScreen = lazy(screens.NewFlightScreen)
+const LibraryScreen = lazy(screens.LibraryScreen)
+const ShareScreen = lazy(screens.ShareScreen)
+const GetAppScreen = lazy(screens.GetAppScreen)
+const TeamPage = lazy(screens.TeamPage)
 const EditProfileScreen = lazy(screens.EditProfileScreen)
 const ForgotPasswordScreen = lazy(screens.ForgotPasswordScreen)
 const InviteScreen = lazy(screens.InviteScreen)
@@ -110,7 +123,9 @@ function PublicOnly() {
   const { account } = useSession()
   if (account === undefined) return <Splash />
   const pending = pendingJoin.get()
-  return account ? <Navigate to={pending ? `/join/${encodeURIComponent(pending)}` : '/chats'} replace /> : <Outlet />
+  const share = pendingShare.get()
+  const next = pending ? `/join/${encodeURIComponent(pending)}` : share !== null ? `/share${share}` : '/chats'
+  return account ? <Navigate to={next} replace /> : <Outlet />
 }
 
 function Private() {
@@ -137,19 +152,25 @@ export function App() {
           <Route path="/invite" element={<InviteScreen />} />
           <Route path="/invite/:token" element={<InviteScreen />} />
           <Route path="/join/:token" element={<JoinScreen />} />
+          <Route path="/get" element={<GetAppScreen />} />
+          <Route path="/share" element={<ShareScreen />} />
           <Route path="/admin" element={<AdminShell />}>
             <Route index element={<OverviewPage />} />
             <Route path="members" element={<MembersPage />} />
             <Route path="invites" element={<InvitesPage />} />
             <Route path="teams" element={<TeamsPage />} />
+            <Route path="teams/:id" element={<TeamPage />} />
             <Route path="calendars" element={<CalendarsPage />} />
             <Route path="plan" element={<PlanScreen inAdmin />} />
           </Route>
           <Route element={<Private />}>
             <Route path="/chats/:id?" element={<ChatsScreen />} />
+            <Route path="/groups/flights/new" element={<NewFlightScreen />} />
+            <Route path="/groups/flights/:id?" element={<FlightsScreen />} />
             <Route path="/groups/:id?" element={<GroupsScreen />} />
             <Route path="/tools" element={<ToolsScreen />} />
             <Route path="/account/invite" element={<InvitePeopleScreen />} />
+            <Route path="/tools/library" element={<LibraryScreen />} />
             <Route path="/tools/calendar" element={<CalendarScreen />} />
             <Route path="/calendar" element={<Navigate to="/tools/calendar" replace />} />
             <Route path="/updates/:id?" element={<UpdatesScreen />} />

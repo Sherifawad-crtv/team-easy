@@ -49,6 +49,34 @@ export function CreateGroupSheet({ parent, onClose, onCreated }: { parent: Group
   )
 }
 
+/* ---------- Rename (GRP-08) ---------- */
+
+export function RenameGroupSheet({ group, onClose, onRenamed }: { group: Group; onClose: () => void; onRenamed: (g: Group) => void }) {
+  const [name, setName] = useState(group.name)
+  const [touched, setTouched] = useState(false)
+  const { busy, error, run } = useSubmit()
+  const clean = name.trim()
+  // A name from before the limit may be longer. It can stay, but not grow.
+  const max = Math.max(LIMITS.groupNameMax, group.name.length)
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    setTouched(true)
+    if (!clean) return
+    let next: Group | undefined
+    if (await run(async () => { next = await api.groups.rename(group.id, clean) }) && next) { haptic('light'); track('group_renamed'); onRenamed(next) }
+  }
+  return (
+    <BottomSheet title={`Rename ${LEVEL_NAME[group.level].toLowerCase()}`} onClose={onClose}>
+      <form className="stack" onSubmit={submit} noValidate>
+        {error != null && <ErrorBanner error={error} />}
+        <TextField label="Name" value={name} onChange={setName} maxLength={max} autoFocus
+          hint={`${clean.length} of ${LIMITS.groupNameMax}`} error={touched && !clean ? 'Give it a name' : clean.length > LIMITS.groupNameMax && clean !== group.name ? `Keep it to ${LIMITS.groupNameMax} characters` : undefined} />
+        <Button type="submit" loading={busy} disabled={clean === group.name || clean.length > LIMITS.groupNameMax}>Save name</Button>
+      </form>
+    </BottomSheet>
+  )
+}
+
 /* ---------- Add people (ROL-01) ---------- */
 
 export function AddMembersSheet({ group, memberCap, onClose, onAdded, onUpgrade }: { group: Group; memberCap: number; onClose: () => void; onAdded: (n: number) => void; onUpgrade?: () => void }) {
@@ -109,7 +137,7 @@ export function AddMembersSheet({ group, memberCap, onClose, onAdded, onUpgrade 
           })}
         </ul>
       )}
-      <div style={{ marginTop: 'var(--s-5)' }}>
+      <div className="sheet__cta">
         <Button loading={busy} disabled={picked.length === 0 || over} onClick={() => void add()}>
           {picked.length ? `Add ${picked.length} ${picked.length === 1 ? 'person' : 'people'}` : 'Add people'}
         </Button>
@@ -125,6 +153,7 @@ export function InviteSheet({ group, onClose }: { group: Group; onClose: () => v
   const [copied, setCopied] = useState(false)
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 
+  const [blocked, setBlocked] = useState(false)
   const copy = async (url: string) => {
     try {
       await navigator.clipboard.writeText(url)
@@ -132,6 +161,7 @@ export function InviteSheet({ group, onClose }: { group: Group; onClose: () => v
       track('invite_link_copied', { role: group.myRole })
     } catch {
       setCopied(false)
+      setBlocked(true)
     }
   }
 
@@ -147,6 +177,7 @@ export function InviteSheet({ group, onClose }: { group: Group; onClose: () => v
             <Button onClick={() => void copy(link.data.url)}>
               {copied ? <><IconCheck size={18} /> Link copied</> : <><IconCopy size={18} /> Copy link</>}
             </Button>
+            {blocked && <p className="t-body-sm muted" role="status">This browser doesn't let us copy. Press and hold the link above to copy it yourself.</p>}
             {canShare && (
               <Button variant="secondary" onClick={() => void navigator.share({ title: group.name, url: link.data.url }).catch(() => undefined)}>Share…</Button>
             )}

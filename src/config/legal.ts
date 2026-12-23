@@ -21,6 +21,12 @@ export const LEGAL = {
   build: '41',
 } as const
 
+/** The app's page in each store (GRP-07). Placeholders until the app is listed. */
+export const STORE_PAGES = {
+  ios: 'https://apps.apple.com/app/id0000000000',
+  android: 'https://play.google.com/store/apps/details?id=example.teameasy',
+} as const
+
 /** Where a person manages or cancels a subscription, by store. */
 export const STORE_SUBSCRIPTIONS = {
   ios: 'https://apps.apple.com/account/subscriptions',

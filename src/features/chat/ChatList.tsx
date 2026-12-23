@@ -1,7 +1,7 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { haptic } from '../../design/haptics'
-import { Avatar, Badge, BottomSheet, Button, Skeleton, useOnline } from '../../design/ui'
-import { IconBell, IconDoubleTick, IconMegaphone, IconMute, IconPeople, IconSearch, IconUnread } from '../../design/icons'
+import { Avatar, BackButton, Badge, BottomSheet, Button, Skeleton, Snackbar, useOnline } from '../../design/ui'
+import { IconArchive, IconBell, IconChevronRight, IconDoubleTick, IconFlight, IconMegaphone, IconMute, IconPeople, IconSearch, IconUnarchive, IconUnread } from '../../design/icons'
 import { api } from '../../data'
 import { useMedia } from '../../state/useMedia'
 import { useFlip } from '../../design/useFlip'
@@ -13,6 +13,8 @@ import type { Conversation } from '../../data/types'
 import { AdRow } from '../ads/AdSlot'
 import { LIMITS } from '../../config/limits'
 import { SearchPanel } from '../search/SearchPanel'
+import { track } from '../../analytics'
+import { daysLeftLabel } from '../data/retention'
 import { listTime } from './format'
 
 type Filter = 'all' | 'unread' | 'groups' | 'direct'
@@ -61,7 +63,8 @@ function Row({ c, active, onOpen, onActions }: { c: Conversation; active: boolea
         name={c.title}
         size={56}
         presence={c.kind === 'direct' ? c.presence : undefined}
-        icon={c.kind === 'general' ? <IconMegaphone size={22} /> : undefined}
+        icon={c.kind === 'general' ? <IconMegaphone size={22} /> : c.kind === 'flight' ? <IconFlight size={24} /> : undefined}
+        group={c.kind === 'flight'}
         tone={c.kind === 'general' ? 0 : undefined}
       />
       <span className="chat-row__main">
@@ -71,6 +74,8 @@ function Row({ c, active, onOpen, onActions }: { c: Conversation; active: boolea
           <span className="chat-row__time">{listTime(c.lastAt)}</span>
         </span>
         {c.parent && <span className="chat-row__parent">in {c.parent}</span>}
+        {c.kind === 'flight' && <span className="chat-row__parent">Flight</span>}
+        {c.archived && c.deleteAt && <span className="chat-row__parent">Deleted in {daysLeftLabel(c.deleteAt).text.replace(' left', '')}</span>}
         <span className="chat-row__bottom">
           <span className={`chat-row__preview${unread ? ' is-unread' : ''}`}>
             {c.lastSender === 'You' && c.lastMessage && <span className="ticks" aria-label="Delivered"><IconDoubleTick size={18} /></span>}
@@ -93,9 +98,12 @@ export interface ChatListProps {
   action?: ReactNode
   /** In-app notice shown under the search field (NTF-01). */
   banner?: ReactNode
+  /** Showing the archived chats instead of the main list (GRP-11). */
+  archivedView?: boolean
+  onArchivedView?: (on: boolean) => void
 }
 
-export function ChatList({ state, activeId, onOpen, onRetry, onNewChat, action, banner }: ChatListProps) {
+export function ChatList({ state, activeId, onOpen, onRetry, onNewChat, action, banner, archivedView = false, onArchivedView }: ChatListProps) {
   const online = useOnline()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
@@ -110,7 +118,23 @@ export function ChatList({ state, activeId, onOpen, onRetry, onNewChat, action, 
   const toggleUnread = (c: Conversation) => { setActionError(null); void (isUnread(c) ? api.chat.markRead(c.id) : api.chat.markUnread(c.id)).catch(setActionError) }
   const toggleMute = (c: Conversation) => { setActionError(null); void api.chat.setMuted(c.id, !c.muted).catch(setActionError) }
 
-  const all = state.data ?? []
+  // Archiving happens at once and can be taken back for a few seconds.
+  const [moved, setMoved] = useState<Conversation | null>(null)
+  const setArchived = (c: Conversation, on: boolean) => {
+    setActionError(null)
+    api.chat.setArchived(c.id, on).then(() => { track(on ? 'chat_archived' : 'chat_unarchived'); setMoved({ ...c, archived: on }) }, setActionError)
+  }
+  const undoMove = () => {
+    if (!moved) return
+    setMoved(null)
+    void api.chat.setArchived(moved.id, !moved.archived).catch(setActionError)
+  }
+  const clearMoved = useCallback(() => setMoved(null), [])
+
+  const every = state.data ?? []
+  const all = useMemo(() => every.filter((c) => Boolean(c.archived) === archivedView), [every, archivedView])
+  const archivedCount = every.filter((c) => c.archived).length
+  const archivedUnread = every.filter((c) => c.archived && isUnread(c)).length
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
     return all.filter((c) => {
@@ -129,6 +153,12 @@ export function ChatList({ state, activeId, onOpen, onRetry, onNewChat, action, 
 
   return (
     <div className="chat-list">
+      {archivedView ? (
+        <header className="bar bar--back chat-list__bar">
+          <BackButton label="Back to chats" animated={false} onClick={() => onArchivedView?.(false)} />
+          <h2 className="bar__title">Archived</h2>
+        </header>
+      ) : (
       <div className="searchrow">
         <div className="search">
           <IconSearch size={20} />
@@ -136,14 +166,17 @@ export function ChatList({ state, activeId, onOpen, onRetry, onNewChat, action, 
         </div>
         {action}
       </div>
+      )}
 
       {!online && <div style={{ padding: '0 var(--gutter) var(--s-3)' }}><Banner kind="offline" title="You're offline">Messages will send when you're back online.</Banner></div>}
 
-      {!searching && banner}
+      {!searching && !archivedView && banner}
 
-      {searching && <SearchPanel query={query} conversations={all} onOpen={onOpen} />}
+      {archivedView && all.length > 0 && <p className="t-body-sm muted gcount">Archived chats stay quiet and are deleted after {LIMITS.archivedRetentionDays} days without a new message. Only you see them here.</p>}
 
-      {!searching && state.status === 'ready' && all.length > 0 && (
+      {searching && <SearchPanel query={query} conversations={every} onOpen={onOpen} />}
+
+      {!searching && !archivedView && state.status === 'ready' && all.length > 0 && (
         <div className="chips" role="group" aria-label="Filter chats" ref={chipsRef} data-slide>
           {FILTERS.map((f) => (
             <button key={f.id} type="button" className="chip" aria-pressed={filter === f.id} onClick={() => { haptic('selection'); setFilter(f.id) }}>
@@ -174,7 +207,26 @@ export function ChatList({ state, activeId, onOpen, onRetry, onNewChat, action, 
         </div>
       )}
 
-      {state.status === 'ready' && all.length === 0 && (
+      {!searching && !archivedView && state.status === 'ready' && archivedCount > 0 && !query && filter === 'all' && (
+        <button type="button" className="garchived__head chat-list__archived" onClick={() => { haptic('selection'); onArchivedView?.(true) }}>
+          <IconArchive size={20} />
+          <span style={{ flex: 1 }}>Archived</span>
+          <span className="t-body-sm muted">{archivedCount}</span>
+          <Badge count={archivedUnread} muted />
+          <IconChevronRight size={18} />
+        </button>
+      )}
+
+      {archivedView && state.status === 'ready' && all.length === 0 && (
+        <div className="empty">
+          <span className="empty__icon"><IconArchive size={40} /></span>
+          <h2 className="t-title">Nothing archived</h2>
+          <p className="t-body-sm muted">Swipe a chat to the left and tap Archive to move it here.</p>
+          <Button variant="secondary" block={false} onClick={() => onArchivedView?.(false)}>Back to chats</Button>
+        </div>
+      )}
+
+      {!archivedView && !searching && state.status === 'ready' && all.length === 0 && (
         <div className="empty">
           <span className="empty__icon"><IconPeople size={40} /></span>
           <h2 className="t-title">No conversations yet</h2>
@@ -215,11 +267,14 @@ export function ChatList({ state, activeId, onOpen, onRetry, onNewChat, action, 
                 <SwipeRow
                   enabled={swipe}
                   lead={{ label: isUnread(c) ? 'Read' : 'Unread', icon: <IconUnread size={22} />, run: () => toggleUnread(c) }}
-                  trail={{ label: c.muted ? 'Unmute' : 'Mute', icon: c.muted ? <IconBell size={22} /> : <IconMute size={22} />, run: () => toggleMute(c) }}
+                  trail={[
+                    { label: c.muted ? 'Unmute' : 'Mute', icon: c.muted ? <IconBell size={22} /> : <IconMute size={22} />, run: () => toggleMute(c) },
+                    ...(c.kind === 'direct' ? [{ label: c.archived ? 'Unarchive' : 'Archive', tone: 'primary' as const, icon: c.archived ? <IconUnarchive size={22} /> : <IconArchive size={22} />, run: () => setArchived(c, !c.archived) }] : []),
+                  ]}
                 >
                   <Row c={c} active={c.id === activeId} onOpen={onOpen} onActions={setActionsFor} />
                 </SwipeRow>
-                {i === LIMITS.adAfterChats - 1 && <AdRow />}
+                {!archivedView && i === LIMITS.adAfterChats - 1 && <AdRow />}
               </div>
             ))}
           </div>
@@ -235,9 +290,15 @@ export function ChatList({ state, activeId, onOpen, onRetry, onNewChat, action, 
             <Button variant="secondary" onClick={() => { toggleMute(actionsFor); setActionsFor(null) }}>
               {actionsFor.muted ? <><IconBell size={18} /> Unmute notifications</> : <><IconMute size={18} /> Mute notifications</>}
             </Button>
+            {actionsFor.kind === 'direct' && (
+              <Button variant="secondary" onClick={() => { setArchived(actionsFor, !actionsFor.archived); setActionsFor(null) }}>
+                {actionsFor.archived ? <><IconUnarchive size={18} /> Unarchive chat</> : <><IconArchive size={18} /> Archive chat</>}
+              </Button>
+            )}
           </div>
         </BottomSheet>
       )}
+      {moved && <Snackbar key={`${moved.id}${moved.archived}`} message={moved.archived ? 'Chat archived' : 'Chat is back in your list'} actionLabel="Undo" onAction={undoMove} durationMs={LIMITS.undoWindowSeconds * 1000} onDone={clearMoved} />}
     </div>
   )
 }

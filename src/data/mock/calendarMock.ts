@@ -63,7 +63,7 @@ function eventsOn(day: Date): CalendarEvent[] {
 export function createCalendar(deps: { gate: (base?: number) => Promise<void> }) {
   let cals = seed()
   let oneOffs: CalendarEvent[] = []
-  const deleted = new Set<string>()   // one-off sample events an admin deleted
+  const deleted = new Set<string>()   // one-off sample events an admin deleted or moved
   let next = 1
   const isAdmin = () => roleStore.get() === 'admin'
   const visible = () => (isAdmin() ? cals : cals.filter((c) => c.assigned.has(ME.id)))
@@ -113,6 +113,32 @@ export function createCalendar(deps: { gate: (base?: number) => Promise<void> })
       if (cals.some((c) => c.name.toLowerCase() === cal.name.toLowerCase())) throw new ApiError('name_taken')
       cals.push(cal)
       return { id: cal.id, name: cal.name, description: cal.description, tone, assigned: true, assignedCount: 1 }
+    },
+    async updateCalendar(id, { name, description, tone }) {
+      await deps.gate(400)
+      if (!isAdmin()) throw new ApiError('not_allowed')
+      const cal = cals.find((c) => c.id === id)
+      if (!cal) throw new ApiError('unknown')
+      if (cals.some((c) => c.id !== id && c.name.toLowerCase() === name.trim().toLowerCase())) throw new ApiError('name_taken')
+      Object.assign(cal, { name: name.trim(), description: description.trim(), tone })
+      return { id: cal.id, name: cal.name, description: cal.description, tone, assigned: cal.assigned.has(ME.id), assignedCount: cal.assigned.size }
+    },
+    async deleteCalendar(id) {
+      await deps.gate(500)
+      if (!isAdmin()) throw new ApiError('not_allowed')
+      cals = cals.filter((c) => c.id !== id)
+      oneOffs = oneOffs.filter((e) => e.calendarId !== id)
+    },
+    async updateEvent(id, data) {
+      await deps.gate(500)
+      if (!isAdmin()) throw new ApiError('not_allowed')
+      if (!cals.some((c) => c.id === data.calendarId)) throw new ApiError('unknown')
+      // A sample event becomes one of ours once it is edited.
+      oneOffs = oneOffs.filter((e) => e.id !== id)
+      deleted.add(id)
+      const e: CalendarEvent = { ...data, id: `one-off-${next++}`, oneOff: true }
+      oneOffs.push(e)
+      return e
     },
     async createEvent(data) {
       await deps.gate(500)

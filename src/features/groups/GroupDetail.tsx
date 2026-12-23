@@ -1,18 +1,20 @@
 import { useState } from 'react'
+import { useAnimatedNavigate } from '../../design/nav'
 import { api } from '../../data'
 import type { DeletedGroup, Group, GroupLimits, GroupMember, LeaveMode, ProductId } from '../../data/types'
-import { Avatar, Banner, BackButton, Button, PresenceTag, Skeleton, Switch } from '../../design/ui'
-import { IconArchive, IconChat, IconFlag, IconChevronRight, IconLeave, IconLink, IconMore, IconPeople, IconPlus, IconTrash } from '../../design/icons'
+import { Avatar, Banner, BackButton, Button, IconButton, PresenceTag, SettingsGroup, SettingsRow, Skeleton, Switch } from '../../design/ui'
+import { IconArchive, IconChat, IconFlag, IconGallery, IconPen, IconChevronRight, IconLeave, IconLink, IconMore, IconPeople, IconPlus, IconTrash } from '../../design/icons'
 import { useAsync } from '../../state/useAsync'
 import { useSubmit } from '../../state/useSubmit'
 import { daysLeftLabel } from '../data/retention'
 import { ErrorBanner } from '../auth/AuthFrame'
 import { UpgradeSheet } from '../plan/UpgradeSheet'
 import { ReportSheet } from '../safety/ReportSheet'
-import { AddMembersSheet, ArchiveSheet, CreateGroupSheet, DeleteSheet, InviteSheet, LeaveSheet, MemberSheet } from './GroupSheets'
+import { AddMembersSheet, ArchiveSheet, CreateGroupSheet, DeleteSheet, InviteSheet, LeaveSheet, MemberSheet, RenameGroupSheet } from './GroupSheets'
+import { PersonSheet } from '../chat/PersonSheet'
 import { LEVEL_NAME, childSlots, memberLabel, pathOf } from './tree'
 
-type Sheet = 'create' | 'add' | 'invite' | 'leave' | 'archive' | 'delete' | 'upgrade' | 'report' | null
+type Sheet = 'create' | 'rename' | 'add' | 'invite' | 'leave' | 'archive' | 'delete' | 'upgrade' | 'report' | null
 
 interface Props {
   group: Group
@@ -32,6 +34,8 @@ export function GroupDetail({ group, all, limits, onBack, onOpenGroup, onOpenCha
   const members = useAsync(() => api.groups.members(group.id), [group.id])
   const [sheet, setSheet] = useState<Sheet>(null)
   const [memberFor, setMemberFor] = useState<GroupMember | null>(null)
+  const [person, setPerson] = useState<GroupMember | null>(null)
+  const go = useAnimatedNavigate()
   const [notice, setNotice] = useState<string | null>(null)
   const chat = useSubmit()
   const muted = useAsync(async () => (await api.notifications.mutedGroups()).includes(group.id), [group.id])
@@ -63,7 +67,7 @@ export function GroupDetail({ group, all, limits, onBack, onOpenGroup, onOpenCha
       <div className="gdetail__body stack-lg">
         <section className="ghead">
           <Avatar name={group.name} size={72} group icon={<IconPeople size={32} />} />
-          <h1 className="t-title ghead__name">{group.name}</h1>
+          <h1 className="t-title ghead__name">{group.name}{admin && active && <span className="ghead__edit"><IconButton label="Rename" title="Rename" onClick={() => setSheet('rename')}><IconPen size={20} /></IconButton></span>}</h1>
           {path.length > 0 && <p className="t-body-sm muted ghead__path">{path.join(' › ')}</p>}
           <p className="t-body-sm muted">{memberLabel(group.memberCount)}</p>
           <div className="ghead__chips">
@@ -82,6 +86,12 @@ export function GroupDetail({ group, all, limits, onBack, onOpenGroup, onOpenCha
           {!group.archived && <Button loading={chat.busy} onClick={() => void openChat()}><IconChat size={18} /> Open chat</Button>}
           {active && <Button variant="secondary" onClick={() => setSheet('invite')}><IconLink size={18} /> Invite with a link</Button>}
         </div>
+
+        {!group.archived && (
+          <SettingsGroup>
+            <SettingsRow icon={<IconGallery size={20} />} title="Photos and documents" onClick={() => go(`/tools/library?team=${group.id}`)} />
+          </SettingsGroup>
+        )}
 
         {active && (
           <div className="card">
@@ -161,6 +171,7 @@ export function GroupDetail({ group, all, limits, onBack, onOpenGroup, onOpenCha
               <ul className="people" role="list">
                 {members.data.map((m) => (
                   <li key={m.id} className={`member${m.blocked ? ' member--blocked' : ''}`}>
+                    <button type="button" className="member__open" disabled={m.isMe} onClick={() => setPerson(m)}>
                     <Avatar name={m.name} size={40} presence={m.blocked ? undefined : m.presence} />
                     <span className="people__text">
                       <span className="t-title-sm people__name">{m.name}{m.isMe && <span className="muted"> (you)</span>}</span>
@@ -172,6 +183,7 @@ export function GroupDetail({ group, all, limits, onBack, onOpenGroup, onOpenCha
                       </span>
                     </span>
                     {!m.blocked && <PresenceTag presence={m.presence} />}
+                    </button>
                     {admin && active && (
                       <button type="button" className="icon-btn" aria-label={`Manage ${m.name}`} onClick={() => setMemberFor(m)}><IconMore size={20} /></button>
                     )}
@@ -199,6 +211,8 @@ export function GroupDetail({ group, all, limits, onBack, onOpenGroup, onOpenCha
       </div>
 
       {sheet === 'create' && <CreateGroupSheet parent={group} onClose={close} onCreated={() => { close(); setNotice('Sub-group created'); onChanged() }} />}
+      {sheet === 'rename' && <RenameGroupSheet group={group} onClose={close} onRenamed={() => { close(); setNotice('Name saved'); onChanged() }} />}
+      {person && <PersonSheet person={person} onClose={() => setPerson(null)} />}
       {sheet === 'add' && <AddMembersSheet group={group} memberCap={limits.memberCap} onUpgrade={() => upgrade('members_100')} onClose={close} onAdded={(n) => { close(); setNotice(`${n} ${n === 1 ? 'person' : 'people'} added`); members.reload(); onChanged() }} />}
       {sheet === 'invite' && <InviteSheet group={group} onClose={close} />}
       {sheet === 'leave' && <LeaveSheet group={group} onClose={close} onDone={(mode) => { close(); onLeft(mode) }} />}

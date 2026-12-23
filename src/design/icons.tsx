@@ -3,6 +3,12 @@
 // swapping a glyph happens here and nowhere else.
 
 import {
+  ArchiveUpMinimalisticIcon,
+  ChecklistMinimalisticIcon,
+  GalleryWideIcon,
+  HourglassLineIcon,
+  PenIcon,
+  RocketIcon,
   LockKeyholeIcon,
   ShieldCheckIcon,
   QuestionCircleIcon,
@@ -140,4 +146,11 @@ export const IconAccessibility = make(AccessibilityIcon)
 export const IconInvite = make(UserPlusIcon)
 export const IconCard = make(CardIcon)
 export const IconTools = make(ToolboxIcon)
+export const IconUnarchive = make(ArchiveUpMinimalisticIcon)
+export const IconTasks = make(ChecklistMinimalisticIcon)
+export const IconGallery = make(GalleryWideIcon)
+export const IconTimer = make(HourglassLineIcon)
+export const IconPen = make(PenIcon)
+/** Flights: short-lived groups. */
+export const IconFlight = make(RocketIcon)
 export const IconQr = make(QrCodeIcon)

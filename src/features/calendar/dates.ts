@@ -26,3 +26,9 @@ export function eventTime(e: CalendarEvent): string {
 
 export const monthLabel = (d: Date) => d.toLocaleDateString([], { month: 'long', year: 'numeric' })
 export const dayLabel = (d: Date) => d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })
+
+const pad = (n: number) => String(n).padStart(2, '0')
+/** For date and time fields: "2026-12-24" and "15:00". */
+export const dateText = (ms: number) => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` }
+export const timeText = (ms: number) => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}` }
+export const fromDateTime = (date: string, clock: string) => new Date(`${date}T${clock}:00`).getTime()

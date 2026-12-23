@@ -17,7 +17,7 @@ import type {
 } from '../types'
 import { roleStore } from './role'
 import { scenarioStore } from './scenario'
-import { MEMBERS, ME } from './seed'
+import { MEMBERS, ME, emailOf } from './seed'
 
 interface Row {
   id: string
@@ -198,6 +198,23 @@ export function createGroups(deps: GroupDeps) {
       emit({ type: 'conversation', conversation: { ...conv } })
       return toGroup(row)
     },
+    async rename(id, name) {
+      await gate(400)
+      requireAdmin()
+      const row = byId(id)
+      const clean = name.trim().slice(0, LIMITS.groupNameMax)
+      if (rows.some((r) => r.id !== id && r.parentId === row.parentId && !r.deletedAt && r.name.toLowerCase() === clean.toLowerCase())) throw new ApiError('name_taken')
+      row.name = clean
+      // The chat of the group, and "in ..." on the chats below it, follow the new name.
+      for (const r of [row, ...rows.filter((x) => x.parentId === id)]) {
+        const conv = conversations.find((c) => c.id === convIdOf(r))
+        if (!conv) continue
+        conv.title = r.name
+        if (r.parentId) conv.parent = byId(r.parentId).name
+        emit({ type: 'conversation', conversation: { ...conv } })
+      }
+      return toGroup(row)
+    },
     async archive(id, archived) {
       await gate(400)
       requireAdmin()
@@ -256,7 +273,7 @@ export function createGroups(deps: GroupDeps) {
         return {
           id: pid, name: isMe ? ME.name : (m?.name ?? pid), jobTitle: isMe ? 'Product designer' : m?.jobTitle,
           titleTag: titles.get(pid), role: isMe ? roleStore.get() : pid === 'u-omar' ? 'admin' : 'member',
-          blocked: blocked.has(`${id}:${pid}`), presence: m?.presence ?? 'online', isMe,
+          blocked: blocked.has(`${id}:${pid}`), presence: m?.presence ?? 'online', phone: m?.phone, email: m ? emailOf(m) : isMe ? emailOf(ME) : undefined, isMe,
         }
       }).sort((a, b) => Number(b.isMe) - Number(a.isMe) || a.name.localeCompare(b.name))
     },
@@ -343,6 +360,11 @@ export function createGroups(deps: GroupDeps) {
       const row = rows.find((r) => convIdOf(r) === convId)
       if (!row) return false
       return Boolean(row.left) || blocked.has(`${row.id}:${memberId}`)
+    },
+    /** The group a chat belongs to, when the user is in it and it is not archived (used by the library). */
+    teamOf(convId: string) {
+      const row = rows.find((r) => convIdOf(r) === convId && !r.deletedAt && !r.archived && mine(r))
+      return row ? { id: row.id, name: row.name, parent: row.parentId ? byId(row.parentId).name : undefined } : undefined
     },
     /** How many groups someone is in, for the admin member list. */
     groupsOf: (personId: string) => rows.filter((r) => !r.deletedAt && !r.archived && r.roster.includes(personId)).length,

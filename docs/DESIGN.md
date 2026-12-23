@@ -104,6 +104,12 @@ Flows are specified per area in `docs/PRD.md` (IDs). Record design decisions per
 | Chat row actions, message menu, pull to refresh, moving rows | Mark as unread and Mute from a long press or right click on a chat row (swipe on touch screens). A long press on a message lifts it into a blurred menu with Copy and, where allowed, Delete or Try again. Pull a list down to refresh it. New and moved rows glide; your sent message rises from the composer. See `docs/MOTION_PLAN.md`. | Built, needs a real-phone check |
 | Small touches | Filters and segmented controls have a highlight that slides; ticks and success marks draw; a wrong field shakes; lists fade in after loading; the message field grows smoothly; call buttons spring and Answer pops. See `docs/MOTION_PLAN.md`. | Built, needs a real-phone check |
 | Permission prompts (NFR-04) | Before the system asks, an own sheet explains why photos are needed. Allow continues to the system request; Not now returns. If denied, the same place shows how to turn it on in settings. Review tools can simulate Ask first / Denied. | Built on mocks, awaiting review |
+| Archived chats (GRP-11) | Swipe a 1-to-1 chat left (Mute, Archive), or long press it, or use contact info. A bar offers Undo. An Archived row above the chats opens them in the same place with a back button; each row says when it is deleted. | Built on mocks |
+| Flights (GRP-03, 04) | Groups tab switches between Groups and Flights. A flight page shows the tasks with a progress bar first, then when it hides, then the people. Ticks show at once and go back if they fail. Starting one is a full page with the button fixed at the bottom. | Built on mocks |
+| Library (MED-04) | In Tools and from group info. Photos or documents, filtered by team, grouped by month. The viewer and each document lead back to the message. Follows the download setting. | Built on mocks |
+| Contacts (DEV-02) | New chat switches between People here and My contacts. Our explanation comes before the system question; a no shows where to change it. | Built on mocks |
+| Shared into the app (DEV-04) | Preview, message, choose up to 5 chats, send. If one fails, it says which got it and tries only the rest. Signed out: sign in first, then come back. | Built, needs a real Android check |
+| Buttons on long sheets | A sheet with a half and a full height keeps its main button at the bottom of the visible part (`.sheet__cta`). | Built |
 | Ads placement (MON-02) | **[TO DEFINE]** | |
 
 ## 7. Accessibility and platform

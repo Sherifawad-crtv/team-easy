@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../data'
 import { Avatar, Button, Logo, TextField } from '../../design/ui'
 import { useAsync } from '../../state/useAsync'
+import { GetApp } from '../install/GetApp'
 import { AuthFrame, ErrorBanner } from './AuthFrame'
 
 /** Organization invite (ACC-04, ACC-05): enter a link or code, then see who invited you. */
@@ -68,6 +69,7 @@ function InviteDetails({ token }: { token: string }) {
           </div>
           <p className="t-body-sm muted">You can still use the app on your own. Your organization account stays separate.</p>
           <Button onClick={() => navigate(`/sign-up?invite=${encodeURIComponent(invite.data.token)}`)}>Continue to create account</Button>
+          <GetApp note="After installing, open this link again to join." />
         </div>
       )}
     </AuthFrame>

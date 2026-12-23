@@ -29,6 +29,13 @@ export const LIMITS = {
   callWarnSeconds: [300, 60],
   /** Free-plan ad pacing: one ad in the chat list after this many chats (assumed, open question 19). */
   adAfterChats: 3,
+  /** GRP-04: how long a flight stays before it hides itself, offered as quick choices (assumed, open question 1). */
+  flightDurationDays: [1, 3, 7, 14],
+  /** The furthest away a flight can be set to hide (assumed). */
+  flightMaxDays: 180,
+  taskTitleMax: 80,
+  /** DEV-04: chats one shared item can go to at once (assumed). */
+  shareMaxChats: 5,
   groupNameMax: 40,
   /** ROL-04: length of a title tag. */
   titleTagMax: 24,

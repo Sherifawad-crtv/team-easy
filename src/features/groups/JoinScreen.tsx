@@ -8,6 +8,7 @@ import { useSession } from '../../state/session'
 import { useAsync } from '../../state/useAsync'
 import { useSubmit } from '../../state/useSubmit'
 import { AuthFrame, ErrorBanner } from '../auth/AuthFrame'
+import { GetApp } from '../install/GetApp'
 import { memberLabel } from './tree'
 import { pendingJoin } from './pendingJoin'
 
@@ -44,7 +45,7 @@ export function JoinScreen() {
       )}
       {info.status === 'ready' && (
         <div className="stack-lg fade-in">
-          <h1 className="t-headline">{info.data.alreadyMember ? "You're already in" : "You're invited to join"}</h1>
+          <h1 className="t-headline">{account && info.data.alreadyMember ? "You're already in" : "You're invited to join"}</h1>
           <div className="card row-flex" style={{ padding: 'var(--s-5)', gap: 'var(--s-5)' }}>
             <Avatar name={info.data.groupName} size={64} group icon={<IconPeople size={28} />} />
             <div style={{ minWidth: 0 }}>
@@ -71,6 +72,7 @@ export function JoinScreen() {
               <p className="t-body-sm muted">Sign in or create an account to join. We'll bring you back here.</p>
               <Button onClick={() => go('/sign-in')}>Sign in to join</Button>
               <Button variant="secondary" onClick={() => go('/sign-up')}>Create an account</Button>
+              <GetApp note="After installing, open this link again to join." />
             </div>
           )}
         </div>

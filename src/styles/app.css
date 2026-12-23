@@ -537,3 +537,72 @@ ul.card > li + li { border-top: 1px solid var(--outline-variant); }
 body:not(:has(.admin__side, .bar, .searchrow, .gdetail__bar, .convo__bar))::before {
   content: ''; position: fixed; z-index: 4; top: 0; left: 0; right: 0; height: var(--safe-top); background: var(--header-top);
 }
+
+/* ---------- Archived chats ---------- */
+.chat-list__bar { position: sticky; top: 0; z-index: 3; margin-bottom: var(--header-gap); transform: translateY(calc(var(--pull, 0px) * -1)); }
+.chat-list__archived { min-height: 56px; }
+.chat-list__bar ~ .gcount { padding-bottom: var(--s-4); }
+
+/* ---------- People in lists ---------- */
+.member__open { display: flex; align-items: center; gap: var(--s-4); flex: 1; min-width: 0; min-height: 56px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.ghead__edit { display: inline-block; vertical-align: middle; margin: calc(var(--s-3) * -1) calc(var(--s-7) * -1) calc(var(--s-3) * -1) 0; color: var(--primary); }
+.btn--small { min-height: 36px; padding: 0 var(--s-5); font-size: 14px; }
+
+/* ---------- Flights: tasks, progress and the Groups | Flights switch ---------- */
+.gtabs { padding: 0 var(--s-5) var(--s-4); }
+.gtabs .seg { margin-top: 0; background: var(--surface-container-lowest); }
+ul.tasks { margin-top: var(--s-4); background: var(--surface-container-lowest); }
+.task { display: flex; align-items: center; padding-right: var(--s-2); }
+.task__main { display: flex; align-items: center; gap: var(--s-4); flex: 1; min-width: 0; min-height: 56px; padding: var(--s-3) var(--s-4); border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.task__title { font-size: 16px; line-height: 22px; font-weight: 500; overflow-wrap: anywhere; }
+.task__title.is-done { color: var(--on-surface-variant); text-decoration: line-through; }
+.check--round { border-radius: 50%; }
+.meter__fill.is-done { background: var(--success); }
+.flight-row .meter { display: block; height: 4px; margin-top: var(--s-3); }
+/* On a sheet the usual chip colour would disappear into the background. */
+.chips--wrap .chip[aria-pressed='false'] { background: var(--surface-container); }
+.chips--wrap { flex-wrap: wrap; overflow: visible; padding: 0; }
+.field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); align-items: start; }
+.sheet__cta {
+  --under: calc(var(--safe-bottom) + var(--s-6)); /* the sheet's own space at the bottom, which sticky keeps clear */
+  position: sticky; bottom: calc(var(--sheet-hidden, 0px) - var(--under)); z-index: 2;
+  margin: 0 calc(var(--gutter) * -1) calc(var(--under) * -1); padding: var(--s-5) var(--gutter) var(--under);
+  background: linear-gradient(180deg, transparent, var(--surface-container-low) 24%);
+  transition: bottom var(--motion-smooth-dur) var(--motion-smooth);
+}
+.contacts__icon { width: 64px; height: 64px; }
+
+/* ---------- Library ---------- */
+.lib__chips { margin-inline: calc(var(--s-5) * -1); padding-inline: var(--s-5); }
+.stack-lg > .lib__chips { margin-top: var(--s-5); }
+.lib__from { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib__grid { margin-top: var(--s-3); }
+.lib__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); border-radius: var(--shape-lg); overflow: hidden; }
+.lib__tile { position: relative; aspect-ratio: 1; padding: 0; border: 0; overflow: hidden; background: var(--surface-container); color: var(--on-surface-variant); font: inherit; }
+.lib__tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lib__tile--wait { display: grid; place-content: center; justify-items: center; gap: var(--s-2); }
+.lib__team { position: absolute; inset: auto 0 0; padding: var(--s-6) var(--s-3) var(--s-2); overflow: hidden; color: #fff; background: linear-gradient(transparent, rgb(8 12 28 / 0.72)); font-size: 11px; line-height: 14px; font-weight: 600; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.lib__doc { padding: var(--s-3) var(--s-4); }
+.viewer__who { flex: 1; min-width: 0; }
+.viewer__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viewer__link { flex: none; display: inline-flex; align-items: center; gap: var(--s-3); min-height: 44px; padding: 0 var(--s-5); border: 0; border-radius: var(--shape-full); background: rgb(255 255 255 / 0.16); color: #fff; font: inherit; font-size: 14px; font-weight: 600; }
+
+/* ---------- Shared from another app, and Get the app ---------- */
+.share__files { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--s-3); }
+.share__files--one { grid-template-columns: minmax(0, 1fr); }
+.share__pic { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--shape-lg); }
+.share__files--one .share__pic { aspect-ratio: auto; max-height: 240px; object-fit: contain; background: var(--surface-container); }
+.getapp { display: flex; flex-direction: column; gap: var(--s-4); padding: var(--s-5); }
+.getapp__head { display: grid; justify-items: center; gap: var(--s-4); text-align: center; padding-top: var(--s-8); }
+.getapp__qr { display: grid; justify-items: center; gap: var(--s-3); }
+
+/* ---------- Admin: one team ---------- */
+.admin__crumb { align-self: flex-start; min-height: 32px; color: var(--primary); font-size: 14px; font-weight: 600; text-decoration: none; }
+.admin__crumb::before { content: '‹ '; }
+.admin__buttons { gap: var(--s-3); flex-wrap: wrap; }
+@media (min-width: 1024px) { .lib__grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } }
+
+.field__input--area { min-height: 72px; padding-block: var(--s-4); line-height: 24px; resize: none; }
+@media (min-width: 1024px) { .admin__page .snackbar, body:has(.admin__side) .snackbar { left: calc(260px + var(--s-8)); } }
+.atable { font-variant-numeric: tabular-nums; }
+.atable__actions .btn { padding: 0 var(--s-3); }

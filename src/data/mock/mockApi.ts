@@ -99,7 +99,7 @@
 // Server must enforce: n/a (OS permission)
 //
 // WIRE: groups.crud
-// Req: GRP-01, 02, 05, 08..11 | Contract: GroupApi.list/get/create/archive/remove/undoDelete/openChat | Mock: mockApi.groups
+// Req: GRP-01, 02, 05, 08..11 | Contract: GroupApi.list/get/create/rename/archive/remove/undoDelete/openChat | Mock: mockApi.groups
 // Real: group, sub-group and sub-sub-group tree per organization with a chat each; admin-only create, archive and delete; delete is a soft delete with an undo window read from a database value; archived chats leave the chat list
 // Server must enforce: admin-only writes; 5/5/5 hierarchy (assumed per parent, open question 5); unique names per parent; 300 members across a main group and its sub-groups, paid expansion beyond; per-user group limit (open question 4); undo window and permanent removal after it; visibility by membership
 //
@@ -123,8 +123,33 @@
 // Real: an admin gives a person a short free-text tag shown in member lists and next to their name in group chats (assumed, open question 2)
 // Server must enforce: admin-only, length limit, no permissions attached to a tag
 //
+// WIRE: groups.flights
+// Req: GRP-03, GRP-04 | Contract: FlightApi | Mock: mockApi.flights
+// Real: a disposable group with its own chat, people, a task list with progress counts and a hide date; hiding is decided by the server clock (no job needed to hide, only to delete after the archive period). Rules assumed, open question 1
+// Server must enforce: only the people in it see it; only its maker or an admin edits, hides or deletes it; anyone in it adds and ticks tasks; it does not count toward 5/5/5 or the per-user group limit (assumed, open question 12)
+//
+// WIRE: chat.archive
+// Req: GRP-11, DAT-04 | Contract: ChatApi.setArchived, Conversation.archived/deleteAt | Mock: mockApi.chat
+// Real: store per person which 1-to-1 chats are archived; an archived chat sends no push and stays archived when a message arrives; report `deleteAt` from the configured period, counted from the last message or the moment of archiving, whichever is later
+// Server must enforce: the deletion itself, for the person who archived only
+//
+// WIRE: media.library
+// Req: MED-04 | Contract: MediaApi.library | Mock: mockApi.media
+// Real: photos and documents per team, newest first, paged; counts per team
+// Server must enforce: only teams the person belongs to, never 1-to-1 chats, nothing already deleted by retention
+//
+// WIRE: device.contacts
+// Req: DEV-01, DEV-02 | Contract: ContactsApi.list, PermissionsApi (contacts) | Mock: mockApi.contacts
+// Real: read the address book after permission, match people by hashed phone and email on the server, return who uses the app. A browser cannot read contacts in full, so this needs the native app. DEV-01 (the app listed as a way to reach someone inside the phone's Contacts app) is native only: iOS donates send-message and call intents, Android adds a contacts account with a custom data row
+// Server must enforce: matching on hashes only, nothing kept about people who do not use the app, rate limits, privacy settings
+//
+// WIRE: device.share-mail
+// Req: DEV-03, DEV-04 | Contract: Conversation.email, GroupMember.email (mailto:), the /share page | Mock: links and public/sw.js
+// Real: the email row opens the phone's mail app through mailto. The installed web app already takes text, links, photos and documents from Android's share sheet (share_target in the manifest, the file handed over by sw.js); iPhone needs a native share extension that opens /share with the same content
+// Server must enforce: who may see an email address (same organization, assumed)
+//
 // WIRE: calendar.events
-// Req: CAL-01, CAL-02 | Contract: CalendarApi.calendars/events/assignees/assign | Mock: mockApi.calendar
+// Req: CAL-01, CAL-02 | Contract: CalendarApi (calendars, events, assignees, assign, create/update/deleteCalendar, create/update/deleteEvent) | Mock: mockApi.calendar
 // Real: events of the calendars a user has, by time range, recurring events expanded by the server; admins set who has each calendar (done in the web admin app in production)
 // Server must enforce: visibility by assignment (admins see all, assumed), admin-only assignment
 //
@@ -164,7 +189,7 @@
 // Server must enforce: admin-only purchase, entitlement check on every limit (members past 300, main groups, sub-groups), what happens when an add-on ends
 //
 // WIRE: admin.members
-// Req: ROL-01, ACC-05 | Contract: AdminApi.members/addMember/removeMember/overview | Mock: mockApi.admin
+// Req: ROL-01, ACC-05 | Contract: AdminApi.members/addMember/updateMember/removeMember/overview | Mock: mockApi.admin
 // Real: the organization's people for the web admin app: add directly (they get an email to finish signing up), remove, headroom counters
 // Server must enforce: admin-only, unique email per organization, removing a person takes them out of groups and calendars
 //
@@ -185,6 +210,7 @@ import type {
   Attachment,
   ChatEvent,
   Conversation,
+  Flight,
   IdentityKind,
   Member,
   Message,
@@ -207,7 +233,10 @@ import { createSettings } from './settingsMock'
 import { createSafety } from './safetyMock'
 import { createLegal } from './legalMock'
 import { createInvites } from './invitesMock'
-import { CONVERSATIONS, HIDES_STATUS, MEMBERS, ME, seedMessages, withFiles } from './seed'
+import { createFlights } from './flightsMock'
+import { createContacts, createLibrary } from './libraryMock'
+import { LIMITS } from '../../config/limits'
+import { CONVERSATIONS, HIDES_STATUS, MEMBERS, ME, emailOf, seedMessages, withFiles } from './seed'
 
 const ACME = { id: 'org-acme', name: 'Acme Studio' }
 const SESSION_KEY = 'te.session'
@@ -278,11 +307,20 @@ function statusOf(memberId?: string): { presence?: Member['presence']; lastSeenA
   if (!m || HIDES_STATUS.has(m.id) || settingsMock.onlineAudience() === 'nobody') return { presence: undefined, lastSeenAt: undefined }
   return { presence: m.presence, lastSeenAt: m.lastSeenAt }
 }
-const withStatus = <T extends { memberId?: string }>(c: T): T => (c.memberId ? { ...c, ...statusOf(c.memberId), phone: MEMBERS.find((x) => x.id === c.memberId)?.phone } : c)
+/** Adds what the server works out: status, phone and email of the other person, and when an archived chat is deleted (DAT-04). */
+function withStatus(c: Conversation): Conversation {
+  const deleteAt = c.archived ? Math.max(c.lastAt, archivedAt.get(c.id) ?? 0) + LIMITS.archivedRetentionDays * 86_400_000 : undefined
+  if (!c.memberId) return { ...c, deleteAt }
+  const m = MEMBERS.find((x) => x.id === c.memberId)
+  return { ...c, ...statusOf(c.memberId), phone: m?.phone, email: m && emailOf(m), deleteAt }
+}
+/** When a chat was archived here. A newer message counts instead, so a chat in use is never deleted. */
+const archivedAt = new Map<string, number>()
 
 const emit = (e: ChatEvent) => listeners.forEach((l) => l(e.type === 'conversation' ? { ...e, conversation: withStatus(e.conversation) } : e))
 
 const groupsMock = createGroups({ conversations, history, emit, gate, limits: currentLimits })
+const flightsMock = createFlights({ conversations, history, emit, gate })
 const calendarMock = createCalendar({ gate })
 const shop = createPurchases({ gate, identity: () => current?.activeIdentity ?? 'individual' })
 const notificationsMock = createNotifications({ gate })
@@ -290,15 +328,21 @@ const adminMock = createAdmin({
   gate, org: ACME, limits: currentLimits,
   groups: () => groupsMock.snapshot(),
   groupsOf: (id) => groupsMock.groupsOf(id),
-  forget: (id) => { groupsMock.forget(id); calendarMock.forget(id) },
+  forget: (id) => { groupsMock.forget(id); calendarMock.forget(id); flightsMock.forget(id) },
+  renamed: (m) => {
+    const conv = conversations.find((c) => c.memberId === m.id)
+    if (!conv) return
+    Object.assign(conv, { title: m.name, jobTitle: m.jobTitle })
+    emit({ type: 'conversation', conversation: { ...conv } })
+  },
   titleOf: (id) => groupsMock.titleFor(id),
   activeCalendars: () => calendarMock.count(),
 })
 const callsMock = createCalls({
   gate, conversations,
-  rosterOf: (id) => groupsMock.rosterOf(id),
+  rosterOf: (id) => (id.startsWith('c-f-') ? flightsMock.rosterOf(id) : groupsMock.rosterOf(id)),
   directPerson: (conv) => {
-    const m = MEMBERS.find((x) => x.name === conv.title)
+    const m = MEMBERS.find((x) => x.id === conv.memberId || x.name === conv.title)
     return { id: m?.id ?? `u-${conv.id}`, name: conv.title, presence: conv.presence ?? m?.presence ?? 'online' }
   },
 })
@@ -306,7 +350,11 @@ const settingsMock = createSettings({ gate, email: () => current?.email ?? '' })
 const safetyMock = createSafety({ gate, conversations, members: MEMBERS, emit })
 const legalMock = createLegal({ gate })
 const invitesMock = createInvites({ gate, accountId: () => current?.id ?? 'guest' })
+const libraryApi = createLibrary({ gate, conversations, messagesFor, teamOf: (id) => groupsMock.teamOf(id) })
+const contactsApi = createContacts({ gate, statusOf, allowed: () => mockApi.permissions.status('contacts') })
 const dataApi = createData({ gate, identity: () => current?.activeIdentity ?? 'individual', conversations, messagesFor })
+
+const seenFlight = (f: Flight): Flight => ({ ...f, parties: f.parties.map((p) => (p.isMe ? p : { ...p, presence: statusOf(p.id).presence, email: emailOf(MEMBERS.find((m) => m.id === p.id) ?? { id: p.id, name: p.name }), phone: MEMBERS.find((m) => m.id === p.id)?.phone })) })
 
 function receive(conv: Conversation, text: string, senderName: string, senderId: string) {
   if (conv.left || groupsMock.muted(conv.id, senderId)) return
@@ -321,7 +369,8 @@ function receive(conv: Conversation, text: string, senderName: string, senderId:
   conv.unread += 1
   emit({ type: 'message', message })
   emit({ type: 'conversation', conversation: { ...conv, muted: notificationsMock.isMuted(conv) } })
-  notificationsMock.notifyMessage(conv, senderName, text, message.id)
+  // An archived chat stays quiet: the message waits in Archived.
+  if (!conv.archived) notificationsMock.notifyMessage(conv, senderName, text, message.id)
 }
 
 const INCOMING = ['Quick question when you have a minute', 'Just pushed the update 🚀', 'Can you look at this?', 'Thanks, that works!', 'Heads up: meeting moved to 4pm']
@@ -330,8 +379,12 @@ function startTicker() {
   if (ticker) return
   ticker = setInterval(() => {
     if (scenarioStore.get() === 'offline' || conversations.length === 0) return
-    const conv = conversations[Math.floor(Math.random() * conversations.length)]
-    const from = MEMBERS[Math.floor(Math.random() * MEMBERS.length)]
+    const live = conversations.filter((c) => !c.archived && !flightsMock.hides(c))
+    const conv = live[Math.floor(Math.random() * live.length)]
+    if (!conv) return
+    const crew = conv.flightId ? flightsMock.rosterOf(conv.id) : []
+    if (conv.flightId && crew.length === 0) return
+    const from = conv.flightId ? crew[Math.floor(Math.random() * crew.length)] : MEMBERS[Math.floor(Math.random() * MEMBERS.length)]
     const text = INCOMING[Math.floor(Math.random() * INCOMING.length)]
     receive(conv, text, conv.kind === 'direct' ? conv.title : from.name, conv.kind === 'direct' ? `u-${conv.id}` : from.id)
   }, 25_000)
@@ -470,7 +523,7 @@ export const mockApi: Api = {
     async listConversations() {
       await gate()
       if (scenarioStore.get() === 'empty') return []
-      return conversations.filter((c) => !groupsMock.hiddenConvs.has(c.id)).map((c) => withStatus({ ...c, muted: notificationsMock.isMuted(c) })).sort((a, b) => b.lastAt - a.lastAt)
+      return conversations.filter((c) => !groupsMock.hiddenConvs.has(c.id) && !flightsMock.hides(c)).map((c) => withStatus({ ...c, muted: notificationsMock.isMuted(c) })).sort((a, b) => b.lastAt - a.lastAt)
     },
     async listMessages(id) {
       await gate(350)
@@ -532,12 +585,21 @@ export const mockApi: Api = {
       notificationsMock.setChatMuted(conv, value)
       emit({ type: 'conversation', conversation: { ...conv, muted: value } })
     },
+    async setArchived(id, value) {
+      await gate(200)
+      const conv = conversations.find((c) => c.id === id)
+      if (!conv || conv.kind !== 'direct') throw new ApiError('unknown')
+      conv.archived = value
+      if (value) archivedAt.set(id, Date.now())
+      else archivedAt.delete(id)
+      emit({ type: 'conversation', conversation: { ...conv, muted: notificationsMock.isMuted(conv) } })
+    },
     async searchMembers(query) {
       await gate(250)
       if (scenarioStore.get() === 'empty') return []
       const q = query.trim().toLowerCase()
       const list = q ? MEMBERS.filter((m) => m.name.toLowerCase().includes(q)) : MEMBERS.slice(0, 8)
-      return list.slice(0, 20).map((m) => ({ ...m, ...statusOf(m.id) }))
+      return list.slice(0, 20).map((m) => ({ ...m, ...statusOf(m.id), email: emailOf(m) }))
     },
     async search(query, filters) {
       await gate(300)
@@ -548,7 +610,7 @@ export const mockApi: Api = {
       await gate(300)
       const member = MEMBERS.find((m) => m.id === memberId)
       if (!member) throw new ApiError('unknown')
-      let conv = conversations.find((c) => c.kind === 'direct' && c.title === member.name)
+      let conv = conversations.find((c) => c.kind === 'direct' && (c.memberId === member.id || c.title === member.name))
       if (!conv) {
         conv = {
           id: `c-${member.id}`, kind: 'direct', memberId: member.id, title: member.name, presence: member.presence, jobTitle: member.jobTitle,
@@ -598,6 +660,14 @@ export const mockApi: Api = {
       return list.map((m) => (m.isMe ? m : { ...m, ...statusOf(m.id) }))
     },
   },
+  flights: {
+    ...flightsMock.api,
+    // Each person's status, as the signed-in person may see it.
+    list: async () => (await flightsMock.api.list()).map(seenFlight),
+    get: async (id) => seenFlight(await flightsMock.api.get(id)),
+  },
+  media: libraryApi,
+  contacts: contactsApi,
   calendar: calendarMock.api,
   notifications: notificationsMock.api,
   data: dataApi,

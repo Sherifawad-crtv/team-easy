@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { api } from '../../data'
 import type { Conversation } from '../../data/types'
 import { Avatar, BottomSheet, Button, PresenceTag, SettingsGroup, SettingsRow } from '../../design/ui'
-import { IconBell, IconBlock, IconCall, IconFlag, IconMegaphone, IconPhone, IconVideo } from '../../design/icons'
+import { IconArchive, IconBell, IconBlock, IconCall, IconFlag, IconMail, IconMegaphone, IconPhone, IconUnarchive, IconVideo } from '../../design/icons'
 import { useCalls } from '../../state/calls'
 import { useSubmit } from '../../state/useSubmit'
 import { ErrorBanner } from '../auth/AuthFrame'
+import { track } from '../../analytics'
 import { statusLine } from './status'
 import { BlockSheet } from '../safety/BlockSheet'
 import { ReportSheet } from '../safety/ReportSheet'
@@ -19,6 +20,7 @@ export function ContactSheet({ conversation, onClose }: { conversation: Conversa
   const [blocking, setBlocking] = useState(false)
   const [reporting, setReporting] = useState(false)
   const unblock = useSubmit()
+  const archive = useSubmit()
   const person = direct ? conversation.memberId : undefined
   const canCall = !conversation.left && !conversation.blocked && conversation.kind !== 'general'
   const toggleMute = () => {
@@ -48,17 +50,21 @@ export function ContactSheet({ conversation, onClose }: { conversation: Conversa
           {canCall && <Button variant="secondary" block={false} disabled={Boolean(calls.call)} onClick={() => call('video')}><IconVideo size={20} /> Video</Button>}
           <Button variant="secondary" block={false} onClick={toggleMute} aria-pressed={muted}><IconBell size={20} /> {muted ? 'Unmute' : 'Mute'}</Button>
         </div>
-        {direct && conversation.phone && (
+        {direct && (conversation.phone || conversation.email) && (
           <div className="contact__safety">
             <SettingsGroup>
-              <SettingsRow icon={<IconPhone size={20} />} title={conversation.phone} subtitle="Phone number" external onClick={() => { window.location.href = `tel:${conversation.phone!.replace(/[^\d+]/g, '')}` }} />
+              {conversation.email && <SettingsRow icon={<IconMail size={20} />} title="Email" subtitle={conversation.email} external onClick={() => { track('contact_email_tapped'); window.location.href = `mailto:${conversation.email}` }} />}
+              {conversation.phone && <SettingsRow icon={<IconPhone size={20} />} title={conversation.phone} subtitle="Phone number" external onClick={() => { window.location.href = `tel:${conversation.phone!.replace(/[^\d+]/g, '')}` }} />}
             </SettingsGroup>
           </div>
         )}
         {person && (
           <div className="contact__safety">
             {unblock.error != null && <ErrorBanner error={unblock.error} />}
+            {archive.error != null && <ErrorBanner error={archive.error} />}
             <SettingsGroup>
+              <SettingsRow icon={conversation.archived ? <IconUnarchive size={20} /> : <IconArchive size={20} />} title={conversation.archived ? 'Unarchive chat' : 'Archive chat'} disabled={archive.busy}
+                onClick={async () => { if (await archive.run(() => api.chat.setArchived(conversation.id, !conversation.archived))) { track(conversation.archived ? 'chat_unarchived' : 'chat_archived'); onClose() } }} />
               {conversation.blocked
                 ? <SettingsRow icon={<IconBlock size={20} />} title={`Unblock ${conversation.title}`} onClick={() => void unblock.run(() => api.safety.unblock(person))} />
                 : <SettingsRow icon={<IconBlock size={20} />} title={`Block ${conversation.title}`} danger onClick={() => setBlocking(true)} />}

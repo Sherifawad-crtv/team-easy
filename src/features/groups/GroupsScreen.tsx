@@ -19,6 +19,7 @@ import { groupTiming } from '../chat/timing'
 import { daysLeftLabel } from '../data/retention'
 import { UpgradeSheet } from '../plan/UpgradeSheet'
 import { GroupDetail } from './GroupDetail'
+import { GroupsTabs } from './GroupsTabs'
 import { CreateGroupSheet } from './GroupSheets'
 import { LEVEL_NAME, buildTree, childSlots, memberLabel, type TreeNode } from './tree'
 
@@ -191,6 +192,7 @@ export function GroupsScreen() {
           )}
         </header>
         <div className="chats__scroll" ref={scroller} onScroll={(e) => { const p = e.currentTarget.parentElement; if (p) p.dataset.scrolled = e.currentTarget.scrollTop > 4 ? 'true' : 'false' }}>
+          <GroupsTabs value="groups" />
           {known && (
             <p className="t-body-sm muted gcount">
               You're in {known.myGroupCount} of {known.limits.groupsPerUser} groups you can join.

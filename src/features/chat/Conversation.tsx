@@ -4,7 +4,7 @@ import { api } from '../../data'
 import { haptic } from '../../design/haptics'
 import type { Conversation as Conv, Message, MessageDraft } from '../../data/types'
 import { Avatar, BackButton, Banner, BottomSheet, Button, Overlay, Skeleton, toneFor } from '../../design/ui'
-import { IconAttach, IconClock, IconDoubleTick, IconMegaphone, IconRetry, IconSend, IconTrash } from '../../design/icons'
+import { IconAttach, IconClock, IconDoubleTick, IconFlight, IconMegaphone, IconRetry, IconSend, IconTrash } from '../../design/icons'
 import { track } from '../../analytics'
 import { useAsync } from '../../state/useAsync'
 import { useSubmit } from '../../state/useSubmit'
@@ -46,6 +46,7 @@ function subtitle(c: Conv): string {
   if (c.kind === 'direct') return statusLine(c.presence, c.lastSeenAt, Date.now(), true) ?? ''
   if (c.kind === 'general') return `${c.memberCount ?? ''} members · Announcements`
   if (c.kind === 'subgroup') return `Sub-group of ${c.parent} · ${c.memberCount} members`
+  if (c.kind === 'flight') return `Flight · ${c.memberCount} ${c.memberCount === 1 ? 'person' : 'people'}`
   return `${c.memberCount} members`
 }
 
@@ -213,9 +214,9 @@ export function ConversationView({ conversation, onBack, highlightId }: { conver
     <div className="convo">
       <header className="convo__bar">
         <span className="convo__back"><BackButton onClick={onBack} label="Back to chats" animated={false} /></span>
-        {conversation.groupId ? (
-          <button type="button" className="convo__who convo__who--link" onClick={() => navigate(`/groups/${conversation.groupId}`, { state: { from: 'chat' } })} aria-label={`${conversation.title}, group info`}>
-            <Avatar name={conversation.title} size={40} group icon={undefined} />
+        {conversation.groupId || conversation.flightId ? (
+          <button type="button" className="convo__who convo__who--link" onClick={() => navigate(conversation.flightId ? `/groups/flights/${conversation.flightId}` : `/groups/${conversation.groupId}`, { state: { from: 'chat' } })} aria-label={`${conversation.title}, ${conversation.flightId ? 'flight' : 'group'} info`}>
+            <Avatar name={conversation.title} size={40} group icon={conversation.flightId ? <IconFlight size={20} /> : undefined} />
             <span className="convo__text">
               <span className="convo__title">{conversation.title}</span>
               <span className="convo__sub">{subtitle(conversation)}</span>

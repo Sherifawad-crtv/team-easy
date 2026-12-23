@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { IconClose } from '../../design/icons'
+import { IconChat, IconClose } from '../../design/icons'
 import { Overlay } from '../../design/ui'
 import { clamp, doubleTapZoom, maxPan, rubber, shouldDismiss } from '../../design/gestures'
 import { useMedia } from '../../state/useMedia'
@@ -14,7 +14,7 @@ const MAX_SCALE = 5
  * picture around, and pull a normal-size picture down to close it while the
  * background fades away.
  */
-export function ImageViewer({ message, onClose }: { message: Message; onClose: () => void }) {
+export function ImageViewer({ message, onClose, onShowInChat }: { message: Message; onClose: () => void; onShowInChat?: () => void }) {
   const root = useRef<HTMLDivElement>(null)
   const img = useRef<HTMLImageElement>(null)
   const phone = useMedia('(max-width: 1023.98px)')
@@ -178,6 +178,7 @@ export function ImageViewer({ message, onClose }: { message: Message; onClose: (
           <p className="viewer__name">{message.senderId === 'me' ? 'You' : message.senderName}</p>
           <p className="viewer__sub">{a.name} · {messageTime(message.at)}</p>
         </div>
+        {onShowInChat && <button type="button" className="viewer__link" onClick={onShowInChat}><IconChat size={18} /> Show in chat</button>}
       </header>
       <img ref={img} className="viewer__img" src={a.url} alt={message.text || a.name} onClick={(e) => e.stopPropagation()} draggable={false} />
       {message.text && <p className="viewer__caption" onClick={(e) => e.stopPropagation()}>{message.text}</p>}

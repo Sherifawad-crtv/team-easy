@@ -42,7 +42,7 @@ export function AssignSheet({ calendar, onClose, onSaved }: { calendar: Calendar
       {people.status === 'ready' && (
         <div className="stack">
           {error != null && <ErrorBanner error={error} />}
-          <ul className="people" role="list" style={{ maxHeight: '46dvh', overflowY: 'auto' }}>
+          <ul className="people" role="list">
             {people.data.map((p) => {
               const on = current.has(p.id)
               return (
@@ -59,9 +59,9 @@ export function AssignSheet({ calendar, onClose, onSaved }: { calendar: Calendar
               )
             })}
           </ul>
-          <Button loading={busy} disabled={picked === null} onClick={async () => {
+          <div className="sheet__cta"><Button loading={busy} disabled={picked === null} onClick={async () => {
             if (await run(() => api.calendar.assign(calendar.id, [...current]))) { track('calendar_assigned', { count: current.size }); onSaved() }
-          }}>Save ({current.size} {current.size === 1 ? 'person' : 'people'})</Button>
+          }}>Save ({current.size} {current.size === 1 ? 'person' : 'people'})</Button></div>
         </div>
       )}
     </BottomSheet>
