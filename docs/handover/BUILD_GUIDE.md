@@ -18,7 +18,7 @@
 
 **How to run the reference prototype:** it is a normal web project. `npm install`, `npm run dev`, then open the address it prints on a phone (or a browser window narrowed to phone width). Sign in with `layla@acme.co` and the password `longpass1`. The admin portal is at `/admin`, best seen in a desktop browser window. To see the fake-state switcher (empty, error, slow, offline and so on) open any page once with `?review` added to the address, for example `/chats?review`.
 
-> **What changed in this edition (December 2026):** the blue look (Section 2 and every screenshot), Flights (Part D), archived chats and phone contacts (Part B), email in contact info (Part C), sharing into the app and the get-the-app pages (Part J), the Library (Part L) and the admin portal (Part M). Three rules in it are assumptions that product has not confirmed yet; they are marked **Open** where they appear and are questions 1, 2 and 3 in Section 8.
+> **What changed in this edition (December 2026):** the blue look (Section 2 and every screenshot), Flights (Part D), archived chats and phone contacts (Part B), email in contact info (Part C), sharing into the app and the get-the-app pages (Part J), the Library (Part L) and the admin portal (Part M). Two rules were confirmed on 24 December 2026 and are marked **Decided**: anyone can start a flight and only its people see it, and archived chats are deleted after 90 days without a new message. What is still an assumption is marked **Open** where it appears and is in questions 1, 2 and 3 in Section 8.
 
 > **One open decision that gates everything:** which client framework the production app uses. The prototype is a web app (React). An earlier Flutter attempt exists on the `flutter-archive` branch, and the engineers' own repo may use Flutter. This guide does not depend on the choice: it describes behaviour, not implementation. Settle the framework before Phase 1.
 
@@ -66,7 +66,7 @@ These are product rules. The server must enforce every one of them; the app only
 | Attachment size | 25 MB | Assumed |
 | Unopened attachments are deleted after | 6 days (standard) or 15 days (business) | A "deleted soon" note shows with 3 days left |
 | Archived groups are deleted after | 90 days | Assumed; a database value in production |
-| Archived 1-to-1 chats are deleted after | 90 days | **Open.** Counted from the last message or from archiving, whichever is later |
+| Archived 1-to-1 chats are deleted after | 90 days without a new message | **Decided.** Counted from the last message or from archiving, whichever is later |
 | Hidden flights are deleted after | 90 days | **Open.** Same rule as archived groups |
 | How long a flight lasts | 24 hours, 3 days, 1 week, 2 weeks, or a date up to 180 days away | **Open.** Set by whoever starts it |
 | Chats one shared item can go to | 5 | Assumed |
@@ -255,7 +255,8 @@ Wire later: `auth.session`, `auth.account-switch`, `auth.delete-account`, `auth.
 - Newest chat first. A chat that gets a new message glides to the top.
 - A group chat's mute is the same setting as the mute on its group page.
 - Unread filter counts chats marked unread by hand too. Opening a chat clears the flag.
-- **Open: archived chats (question 2).** Built as: each person archives for themselves, and only 1-to-1 chats (a group is archived for everyone by an admin, Part D). An archived chat stays archived and silent when a new message arrives. It is deleted for that person after 90 days without a new message, counted from the last message or from archiving, whichever is later.
+- **Decided: archived chats** are deleted for that person after 90 days without a new message, counted from the last message or from archiving, whichever is later.
+- **Open: the rest of archiving (question 2).** Built as: each person archives for themselves, and only 1-to-1 chats (a group is archived for everyone by an admin, Part D). An archived chat stays archived and silent when a new message arrives.
 - Contacts are matched on the server by scrambled (hashed) phone number and email, never by sending the address book in the clear. Nothing is kept about people who do not use the app, and nobody is messaged automatically. Reading the whole address book needs the native app; a browser cannot do it.
 - Realtime: new messages, presence and unread counts update live (NFR-01).
 
@@ -270,7 +271,7 @@ Wire later: `auth.session`, `auth.account-switch`, `auth.delete-account`, `auth.
 | B3 | Message and document search with grouped results, filters and highlighting | Tapping a result opens the chat scrolled to that message |
 | B4 | Row actions: mark unread/read, mute, long press, swipe, pull to refresh | Every swipe action is also in the long-press sheet |
 | B5 | Realtime: new messages, presence, unread, rows that move; load tolerance (NFR-02) | List stays correct while 20 messages arrive in a second |
-| B6 | Archive a 1-to-1 chat with undo, the Archived list, the deletion date, the deletion itself (after question 2) | An archived chat stays quiet when a message arrives; Undo puts it back where it was |
+| B6 | Archive a 1-to-1 chat with undo, the Archived list, the deletion date, the deletion itself | An archived chat stays quiet when a message arrives; Undo puts it back where it was |
 | B7 | My contacts: our explanation, matching, invite, refused state (native app) | A contact who uses the app opens a chat; one who does not gets an invite message ready to send |
 
 Wire later: `chat.messages`, `chat.archive`, `search.members`, `search.query`, `device.contacts`.
@@ -385,7 +386,9 @@ A flight is a group for one job that is over soon, such as an office move or a s
 
 ![A flight, full length | No flights](https://raw.githubusercontent.com/sherifawad-crtv/team-easy/56f50ced0c049b8a68a75f594c6a78c93bd45e3d/docs/handover/images/D4-flights-full.jpg)
 
-**Open: flight rules (question 1).** Everything here is built on these assumptions, and none is confirmed: anyone can start a flight and only its people see it; everyone in it can add and tick tasks; whoever started it, or an admin, edits it, removes tasks, changes the people and the time, hides it, brings it back or deletes it; progress is tasks done out of all tasks; hidden flights are deleted after 90 days; flights do not count toward 5 / 5 / 5, the 300 members or the groups-per-person limit. Whether people should see the word "Flight" is open too.
+**Decided:** anyone can start a flight, and only the people in it see it.
+
+**Open: the other flight rules (question 1).** Built on these assumptions, not confirmed yet: everyone in it can add and tick tasks; whoever started it, or an admin, edits it, removes tasks, changes the people and the time, hides it, brings it back or deletes it; progress is tasks done out of all tasks; hidden flights are deleted after 90 days; flights do not count toward 5 / 5 / 5, the 300 members or the groups-per-person limit. Whether people should see the word "Flight" is open too.
 
 **States:** loading, empty ("You're not in a group yet", or "No groups yet" with Create for admins; "No flights right now" with Start a flight), error with retry, offline.
 
@@ -912,7 +915,7 @@ The parts above fit together in this order. Each phase ends with an exit check t
 |---|---|---|---|---|
 | **0. Foundations** | Decisions and plumbing | Client framework and backend choice; environments and CI; design tokens, icons, type and the shared components in Section 2; one place for business limits; the placeholder-to-real swap list (`WIRING.md`); analytics hook; Apple and Google developer accounts | A blank signed-out screen in the right fonts and colors runs on an iPhone and an Android phone | Framework, backend, vendor names |
 | **1. Sign in and shell** | A person can get in | A1, A2, J1 (permission sheet pattern), J2 (offline banner), K1, K2, L1, the four-tab shell, loading / empty / error pattern | Create account, close app, reopen: still signed in. Tabs switch instantly | Email verification (A5) |
-| **2. Messaging core** | Chat works in realtime | B1, B2, B4, B5, B6, C1 to C4, C7, K3, L2 | Two phones chat in realtime, a message retries after airplane mode, delete works only in private chats | Archived chats (question 2), email visibility (question 3) |
+| **2. Messaging core** | Chat works in realtime | B1, B2, B4, B5, B6, C1 to C4, C7, K3, L2 | Two phones chat in realtime, a message retries after airplane mode, delete works only in private chats | Who archives and what stays quiet (question 2), email visibility (question 3) |
 | **3. Media, search, profile** | Rich chat | B3, B7, C5, C6, H1, H2, J3, K4, K5, L3, L5 | Send a photo, find a message from last week, change the profile photo | Document types, file size |
 | **4. Groups and roles** | Teams | D1 to D8, A3, A4, L4, M1 to M4 | A 5 / 5 / 5 tree, invite by link, leave in both ways, delete with 8-second undo, the cap enforced by the server; a team renamed in the portal changes on a phone | Flight rules (question 1), first admin, per-user group limit, member approval |
 | **5. Calendar, notifications, data** | Daily life | E1 to E3, F1 to F4, H3, H4, M5 | A calendar assigned to a person appears; a push opens the right chat; an unopened file disappears on its day | None |
@@ -928,12 +931,12 @@ The parts above fit together in this order. Each phase ends with an exit check t
 
 None of these change the agreed scope. Each needs an answer before the phase that depends on it.
 
-The first three are **built on an assumption that is not confirmed**. The prototype shows how it could work; do not treat it as decided.
+The first three are **built on assumptions that are not confirmed**. The prototype shows how it could work; do not treat it as decided. Already decided: anyone can start a flight and only its people see it; archived 1-to-1 chats are deleted after 90 days without a new message.
 
 | # | Question | Affects | Needed by |
 |---|---|---|---|
-| 1 | **Flights (GRP-03, GRP-04).** Built as: anyone can start one, only its people see it, everyone in it ticks tasks, whoever started it or an admin runs it, it lasts from 24 hours to 180 days, and it does not count toward 300 or 5 / 5 / 5. Is that right, and should people see the word "Flight"? | D6, D7 | Phase 4 |
-| 2 | **Archived 1-to-1 chats (GRP-11, DAT-04).** Built as: each person archives for themselves, the chat stays quiet when a message arrives, and it is deleted after 90 days without a new message. Is that right? | B6 | Phase 2 |
+| 1 | **Flights (GRP-03, GRP-04).** Who can start and see one is decided. Built as: everyone in it ticks tasks, whoever started it or an admin runs it, it lasts from 24 hours to 180 days, and it does not count toward 300 or 5 / 5 / 5. Is that right, and should people see the word "Flight"? | D6, D7 | Phase 4 |
+| 2 | **Archived 1-to-1 chats (GRP-11, DAT-04).** The 90 days are decided. Built as: each person archives for themselves, only 1-to-1 chats, and the chat stays quiet when a message arrives. Is that right? | B6 | Phase 2 |
 | 3 | **Email addresses (DEV-03).** Built as: people in the same organization see each other's email. Is that wanted, or should it have a Privacy setting like the phone number? | C7, D8 | Phase 2 |
 | 4 | Title tags (ROL-04): who assigns, free text or fixed list, where shown, any permissions | D3 | Phase 4 |
 | 5 | Moderators were removed: confirm only admin and member exist | All roles | Phase 4 |
