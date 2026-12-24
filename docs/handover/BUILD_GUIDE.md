@@ -18,7 +18,7 @@
 
 **How to run the reference prototype:** it is a normal web project. `npm install`, `npm run dev`, then open the address it prints on a phone (or a browser window narrowed to phone width). Sign in with `layla@acme.co` and the password `longpass1`. The admin portal is at `/admin`, best seen in a desktop browser window. To see the fake-state switcher (empty, error, slow, offline and so on) open any page once with `?review` added to the address, for example `/chats?review`.
 
-> **What changed in this edition (December 2026):** the blue look (Section 2 and every screenshot), Flights (Part D), archived chats and phone contacts (Part B), email in contact info (Part C), sharing into the app and the get-the-app pages (Part J), the Library (Part L) and the admin portal (Part M). Two rules were confirmed on 24 December 2026 and are marked **Decided**: anyone can start a flight and only its people see it, and archived chats are deleted after 90 days without a new message. What is still an assumption is marked **Open** where it appears and is in questions 1, 2 and 3 in Section 8.
+> **What changed in this edition (December 2026):** the blue look (Section 2 and every screenshot), Flights (Part D), archived chats and phone contacts (Part B), email in contact info (Part C), sharing into the app and the get-the-app pages (Part J), the Library (Part L) and the admin portal (Part M). Three rules were confirmed on 24 December 2026 and are marked **Decided**: anyone can start a flight and only its people see it; archived chats are deleted after 90 days without a new message; people in the same organization can see each other's email address. What is still an assumption is marked **Open** where it appears and is in questions 1 and 2 in Section 8.
 
 > **One open decision that gates everything:** which client framework the production app uses. The prototype is a web app (React). An earlier Flutter attempt exists on the `flutter-archive` branch, and the engineers' own repo may use Flutter. This guide does not depend on the choice: it describes behaviour, not implementation. Settle the framework before Phase 1.
 
@@ -307,7 +307,7 @@ Wire later: `chat.messages`, `chat.archive`, `search.members`, `search.query`, `
 
 - A person cannot delete messages in group chats, ever, and cannot delete other people's messages.
 - A group you left but kept shows a read-only note instead of the composer (ROL-05).
-- **Open: who sees an email address (question 3).** Built as: people in the same organization see each other's email in contact info. It may need a Privacy setting like the one for the phone number.
+- **Decided: who sees an email address.** People in the same organization see each other's email in contact info. For anyone else the row is not there. The server decides, so an address is never sent to a phone that should not show it.
 - Drafts are kept per chat while you move around.
 - Announcements chat (CHT-03) shows messages; posting is allowed in the prototype (assumed).
 
@@ -323,7 +323,7 @@ Wire later: `chat.messages`, `chat.archive`, `search.members`, `search.query`, `
 | C4 | Message menu: copy, delete (private only), discard | Delete is absent in group chats |
 | C5 | Attachments: attach sheet, preview with caption, thumbnails, document rows, size limit, retry | A 26 MB file is refused with the plain message |
 | C6 | Photo viewer and download setting, caching, expiry notes | Zoom, double tap and pull-to-close all work and Close always works |
-| C7 | Contact info sheet with the email row (after question 3) and header calls | Tapping the name always opens the right info; tapping the email opens the mail app with the address filled in |
+| C7 | Contact info sheet with the email row and header calls | Tapping the name always opens the right info; tapping the email opens the mail app with the address filled in; someone outside the organization shows no email |
 
 Wire later: `chat.send-message`, `chat.delete-message`, `media.upload`, `device.share-mail`.
 
@@ -786,7 +786,7 @@ Wire later: `media.library`, `invites.share-link`, `settings.privacy` (now inclu
 
 **States:** loading (skeleton tables), empty (says what to create first), error with Try again, a success message after each change, and form errors beside their field.
 
-**Not decided:** who the first admin is, whether there can be several, whether changes are logged, whether a member must confirm a changed email, and importing many people at once (question 27).
+**Not decided:** who the first admin is, whether there can be several, whether changes are logged, whether a member must confirm a changed email, and importing many people at once (question 26).
 
 **Phases**
 
@@ -915,7 +915,7 @@ The parts above fit together in this order. Each phase ends with an exit check t
 |---|---|---|---|---|
 | **0. Foundations** | Decisions and plumbing | Client framework and backend choice; environments and CI; design tokens, icons, type and the shared components in Section 2; one place for business limits; the placeholder-to-real swap list (`WIRING.md`); analytics hook; Apple and Google developer accounts | A blank signed-out screen in the right fonts and colors runs on an iPhone and an Android phone | Framework, backend, vendor names |
 | **1. Sign in and shell** | A person can get in | A1, A2, J1 (permission sheet pattern), J2 (offline banner), K1, K2, L1, the four-tab shell, loading / empty / error pattern | Create account, close app, reopen: still signed in. Tabs switch instantly | Email verification (A5) |
-| **2. Messaging core** | Chat works in realtime | B1, B2, B4, B5, B6, C1 to C4, C7, K3, L2 | Two phones chat in realtime, a message retries after airplane mode, delete works only in private chats | Who archives and what stays quiet (question 2), email visibility (question 3) |
+| **2. Messaging core** | Chat works in realtime | B1, B2, B4, B5, B6, C1 to C4, C7, K3, L2 | Two phones chat in realtime, a message retries after airplane mode, delete works only in private chats | Who archives and what stays quiet (question 2) |
 | **3. Media, search, profile** | Rich chat | B3, B7, C5, C6, H1, H2, J3, K4, K5, L3, L5 | Send a photo, find a message from last week, change the profile photo | Document types, file size |
 | **4. Groups and roles** | Teams | D1 to D8, A3, A4, L4, M1 to M4 | A 5 / 5 / 5 tree, invite by link, leave in both ways, delete with 8-second undo, the cap enforced by the server; a team renamed in the portal changes on a phone | Flight rules (question 1), first admin, per-user group limit, member approval |
 | **5. Calendar, notifications, data** | Daily life | E1 to E3, F1 to F4, H3, H4, M5 | A calendar assigned to a person appears; a push opens the right chat; an unopened file disappears on its day | None |
@@ -931,37 +931,36 @@ The parts above fit together in this order. Each phase ends with an exit check t
 
 None of these change the agreed scope. Each needs an answer before the phase that depends on it.
 
-The first three are **built on assumptions that are not confirmed**. The prototype shows how it could work; do not treat it as decided. Already decided: anyone can start a flight and only its people see it; archived 1-to-1 chats are deleted after 90 days without a new message.
+The first two are **built on assumptions that are not confirmed**. The prototype shows how it could work; do not treat it as decided. Already decided: anyone can start a flight and only its people see it; archived 1-to-1 chats are deleted after 90 days without a new message; people in the same organization can see each other's email address.
 
 | # | Question | Affects | Needed by |
 |---|---|---|---|
 | 1 | **Flights (GRP-03, GRP-04).** Who can start and see one is decided. Built as: everyone in it ticks tasks, whoever started it or an admin runs it, it lasts from 24 hours to 180 days, and it does not count toward 300 or 5 / 5 / 5. Is that right, and should people see the word "Flight"? | D6, D7 | Phase 4 |
 | 2 | **Archived 1-to-1 chats (GRP-11, DAT-04).** The 90 days are decided. Built as: each person archives for themselves, only 1-to-1 chats, and the chat stays quiet when a message arrives. Is that right? | B6 | Phase 2 |
-| 3 | **Email addresses (DEV-03).** Built as: people in the same organization see each other's email. Is that wanted, or should it have a Privacy setting like the phone number? | C7, D8 | Phase 2 |
-| 4 | Title tags (ROL-04): who assigns, free text or fixed list, where shown, any permissions | D3 | Phase 4 |
-| 5 | Moderators were removed: confirm only admin and member exist | All roles | Phase 4 |
-| 6 | Per-user group limit (assumed 12) | D2 | Phase 4 |
-| 7 | Is 5 / 5 / 5 per parent or per level in total (assumed per parent) | D2 | Phase 4 |
-| 8 | Where exactly ads appear (assumed: free plan, personal chats, one row plus one banner) | I2 | Phase 7 |
-| 9 | Who can invite whom, and do member invites need approval (assumed: no) | D3 | Phase 4 |
-| 10 | Load numbers: concurrent users, messages per second, launch scale | Phase 8 | Phase 0 |
-| 11 | Email verification, and the exact password rules | A2, A5 | Phase 1 |
-| 12 | File types and size (assumed 25 MB, images and documents), read receipts and typing indicators | C5 | Phase 3 |
-| 13 | Moderation and report abuse (app stores expect it) | Store review | Phase 7 |
-| 14 | The exact call vendor name and SDK | G | Phase 6 |
-| 15 | Retention of archived groups (assumed 90 days) and the undo window (assumed 8 seconds) | D5, H3 | Phase 4 |
-| 16 | Which "other essential details" the profile holds besides the job title | H1 | Phase 3 |
-| 17 | Existing users accepting an organization invite | A3 | Phase 4 |
-| 18 | Content filtering before posting (Apple requires it): what is screened, with which tools, and who answers reports within 24 hours | K3, store review | Phase 2 |
-| 19 | Minimum age (built as 16) and the answers to the store age-rating questions | K1 | Phase 1 |
-| 20 | When an account is deleted: what happens to messages in groups and to an organization's groups, and which records the law makes us keep | K2 | Phase 1 |
-| 21 | Counsel-approved terms, privacy policy and community guidelines to replace the draft text | K1 | Phase 1 |
-| 22 | The real support email, help center and web deletion page addresses, and who owns the deletion page | K1, K2 | Phase 1 |
-| 23 | Whether personalized ads and tracking are used at all (if not, the tracking explanation and iPhone prompt can be dropped) | K4, I2 | Phase 3 |
-| 24 | What the ID number is for, what kind of ID it is, and the legal basis for collecting it (or remove the field) | L3, store privacy answers | Phase 1 |
-| 25 | What other tools belong in the Tools tab, and whether the Library should stay limited to group files (MED-04) | L1, L5 | Phase 3 |
-| 26 | How "away" is decided (idle time?) and whether last seen is kept after sign out | L2 | Phase 2 |
-| 27 | Admin portal: who the first admin is, whether there can be several, whether changes are logged, whether a member must confirm a changed email, and whether many people can be imported at once | M1, M2 | Phase 4 |
+| 3 | Title tags (ROL-04): who assigns, free text or fixed list, where shown, any permissions | D3 | Phase 4 |
+| 4 | Moderators were removed: confirm only admin and member exist | All roles | Phase 4 |
+| 5 | Per-user group limit (assumed 12) | D2 | Phase 4 |
+| 6 | Is 5 / 5 / 5 per parent or per level in total (assumed per parent) | D2 | Phase 4 |
+| 7 | Where exactly ads appear (assumed: free plan, personal chats, one row plus one banner) | I2 | Phase 7 |
+| 8 | Who can invite whom, and do member invites need approval (assumed: no) | D3 | Phase 4 |
+| 9 | Load numbers: concurrent users, messages per second, launch scale | Phase 8 | Phase 0 |
+| 10 | Email verification, and the exact password rules | A2, A5 | Phase 1 |
+| 11 | File types and size (assumed 25 MB, images and documents), read receipts and typing indicators | C5 | Phase 3 |
+| 12 | Moderation and report abuse (app stores expect it) | Store review | Phase 7 |
+| 13 | The exact call vendor name and SDK | G | Phase 6 |
+| 14 | Retention of archived groups (assumed 90 days) and the undo window (assumed 8 seconds) | D5, H3 | Phase 4 |
+| 15 | Which "other essential details" the profile holds besides the job title | H1 | Phase 3 |
+| 16 | Existing users accepting an organization invite | A3 | Phase 4 |
+| 17 | Content filtering before posting (Apple requires it): what is screened, with which tools, and who answers reports within 24 hours | K3, store review | Phase 2 |
+| 18 | Minimum age (built as 16) and the answers to the store age-rating questions | K1 | Phase 1 |
+| 19 | When an account is deleted: what happens to messages in groups and to an organization's groups, and which records the law makes us keep | K2 | Phase 1 |
+| 20 | Counsel-approved terms, privacy policy and community guidelines to replace the draft text | K1 | Phase 1 |
+| 21 | The real support email, help center and web deletion page addresses, and who owns the deletion page | K1, K2 | Phase 1 |
+| 22 | Whether personalized ads and tracking are used at all (if not, the tracking explanation and iPhone prompt can be dropped) | K4, I2 | Phase 3 |
+| 23 | What the ID number is for, what kind of ID it is, and the legal basis for collecting it (or remove the field) | L3, store privacy answers | Phase 1 |
+| 24 | What other tools belong in the Tools tab, and whether the Library should stay limited to group files (MED-04) | L1, L5 | Phase 3 |
+| 25 | How "away" is decided (idle time?) and whether last seen is kept after sign out | L2 | Phase 2 |
+| 26 | Admin portal: who the first admin is, whether there can be several, whether changes are logged, whether a member must confirm a changed email, and whether many people can be imported at once | M1, M2 | Phase 4 |
 
 ---
 

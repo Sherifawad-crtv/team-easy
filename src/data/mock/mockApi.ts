@@ -146,7 +146,7 @@
 // WIRE: device.share-mail
 // Req: DEV-03, DEV-04 | Contract: Conversation.email, GroupMember.email (mailto:), the /share page | Mock: links and public/sw.js
 // Real: the email row opens the phone's mail app through mailto. The installed web app already takes text, links, photos and documents from Android's share sheet (share_target in the manifest, the file handed over by sw.js); iPhone needs a native share extension that opens /share with the same content
-// Server must enforce: who may see an email address (same organization, assumed)
+// Server must enforce: only people in the same organization get someone's email address
 //
 // WIRE: calendar.events
 // Req: CAL-01, CAL-02 | Contract: CalendarApi (calendars, events, assignees, assign, create/update/deleteCalendar, create/update/deleteEvent) | Mock: mockApi.calendar
